@@ -1,0 +1,346 @@
+# EARTHECHO DESIGNS — MASTER BUILD PROMPT (migration brief)
+
+> Paste this whole file into a new chat to continue the project with full context.
+> It describes a store that is **already built** — treat it as "here is the current
+> state, continue from here," not "build from scratch." Do not rebuild or redesign
+> unless asked. **Do not break what already works.**
+
+---
+
+## 0. HOW TO WORK ON THIS PROJECT (instructions to the assistant)
+
+- I am **non-technical** and work **entirely in the cloud / browser**. I cannot run
+  anything locally. You write code and push to GitHub; Vercel builds it.
+- Explain every step in plain language. Verdict first, then detail. Invent nothing.
+  Ask me on real judgement calls.
+- **Architecture is fixed (do not deviate):** static **Astro** (`output: 'static'`),
+  **no database, no server**, products & gallery are content files in the repo,
+  orders go out via **WhatsApp**, hosted on **Vercel**, Git-based CMS for the owner.
+- After meaningful changes: run `npm run build`, verify it passes, and where it
+  matters drive the site in a real browser (Playwright/Chromium is preinstalled)
+  before claiming it works. Then commit and push.
+- **Verify, don't assume.** A past bug (category filter) passed a DOM check but
+  failed visually — always check computed/visual behaviour for UI logic.
+- Keep the design as-is unless I ask to change it. The owner has approved the look.
+
+### Git / repo rules
+- Repo: **github.com/Khulani0/Earthecho**
+- Work on branch: **`claude/quirky-galileo-uu0vpe`** (this is the repo's default/only
+  branch; Vercel deploys it). Don't push to other branches without my say-so.
+- Push with retries. Commit after each logical chunk.
+- End every commit message with:
+  ```
+  Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01BMtkJvP7q4yyZfFD5VwroB
+  ```
+  (Use the CURRENT session's attribution lines if different.)
+- Never commit secrets (.env, EFT values, keys).
+
+---
+
+## 1. BUSINESS DETAILS
+
+- **Name:** Earthecho Designs (always use the FULL name in the brand/header)
+- **Tagline:** *Bringing Nature's Designs Home*
+- **Framing line:** *Locally handcrafted concrete garden features designed to bring
+  natural elegance and timeless style to your indoor and outdoor spaces.*
+- **Material wording:** always **"concrete"** (not "cement") — standardised site-wide.
+- **Location:** **Pretoria** (exact street address = TBC; currently just "Pretoria")
+- **Registration:** 2025/496004/07 (NOT shown on the site — removed from footer)
+- **Email:** Earthechodesigns@outlook.com
+- **Orders / WhatsApp:** Sindi Mhlophe — 079 680 6971 → intl `27796806971`
+- **Production:** Thabiso Masuku — 074 966 1140
+- **Hours:** Mon–Sat 09:00–17:00
+- **EFT (Capitec):** account 1053935080, branch 450105 — **confirmation screen ONLY,
+  from env vars, never a public page.**
+- **Social:**
+  - Facebook: https://www.facebook.com/share/1JCQwU1tSC/
+  - Instagram: https://www.instagram.com/earthechodesigns
+  - Google Business Profile: https://share.google/m8AJS7MYNogJLj8gu
+- **Delivery:** (1) Collect from Pretoria — free; (2) Pretoria local delivery — flat
+  **R150**; (3) National — quote on request (we contact before payment).
+- Prices in **ZAR, no VAT charged** (stated at checkout/footer).
+- **Payfast card payments:** wanted LATER, NOT now (clean serverless add-on later).
+
+---
+
+## 2. TECH STACK & HOSTING
+
+- **Astro ^7** (currently 7.0.6), `output: 'static'`, `@astrojs/sitemap ^3`.
+- Node 22, npm. `npm run dev | build | preview`.
+- Google Fonts: **Fraunces** (serif headings) + **Inter** (sans body), preloaded.
+- Images optimised at build via `astro:assets` (<Image>) → WebP.
+- Hosting: **Vercel Hobby (free)** — confirmed sufficient; no credit card / Pro needed.
+- `astro.config.mjs` has `site: 'https://earthecho.co.za'` (placeholder until domain
+  is bought; update once the real domain is live).
+
+### Commands
+```
+npm install
+npm run build      # must pass; 31 visitor pages + /admin
+npm run preview    # local check
+```
+
+---
+
+## 3. CURRENT REPO STRUCTURE
+
+```
+astro.config.mjs        # site, static output, sitemap
+package.json            # astro ^7, @astrojs/sitemap ^3
+vercel.json             # security headers (HSTS, CSP, etc.)
+.env.example            # documents env vars (see §9)
+.pages.yml              # Pages CMS config (recommended CMS)
+README.md               # dev overview
+HANDOVER.md             # plain-language owner guide (CMS, domain, SEO, security)
+public/
+  favicon.svg
+  robots.txt            # allow all + sitemap
+  og-default.jpg        # branded 1200×630 share image (generated)
+  admin/
+    index.html          # Sveltia CMS loader
+    config.yml          # Sveltia CMS config (products + gallery)
+src/
+  config.ts             # ALL public business settings, delivery, socials, helpers
+  content.config.ts     # content collections: products, gallery
+  styles/tokens.css     # design tokens + global resets (incl. [hidden] fix)
+  layouts/BaseLayout.astro   # head/SEO/OG, fonts, header/footer/fab/cookie, GSC+analytics hooks
+  components/
+    Header.astro            # sticky nav: Home, Range, Gallery, About, Contact + cart badge
+    Footer.astro            # contacts, links (FB/IG/Google), copyright (no reg no.)
+    ProductCard.astro       # gallery-style card: image + name + price (centered)
+    ProductImage.astro      # optimised <Image> + "photo coming soon" fallback
+    CategoryShowcase.astro  # homepage "Shop by category" (4 cards, counts)
+    TrustBadges.astro       # slim uppercase trust strip
+    WhatsAppFab.astro       # floating WhatsApp button
+    CookieNotice.astro      # dismissible essential-storage notice (POPIA)
+    LocalBusinessSchema.astro  # JSON-LD HomeGoodsStore (Pretoria, sameAs socials)
+  lib/
+    productImages.ts    # globs src/assets/{products,gallery}; basename-tolerant resolver
+    format.ts           # formatPrice -> "R749"
+    eft.ts              # reads EFT_* env (server/build only)
+  scripts/cart.ts       # localStorage cart module (events, add/update/remove/subtotal)
+  content/
+    products/*.md       # 22 products (frontmatter schema)
+    gallery/*.md        # 6 gallery entries
+  assets/
+    products/*.png      # 18 product photos + cok1-cok2-group.png
+    gallery/*.jpg       # 6 lifestyle photos (garden-1..6)
+  pages/
+    index.astro         # Home
+    shop.astro          # "Our range" — grid + category filter + sort (route /shop, nav label "Range")
+    gallery.astro       # masonry + lightbox
+    about.astro
+    contact.astro       # enquiry form (Formspree) + Google map + socials
+    cart.astro          # editable cart + delivery selector + totals
+    checkout.astro      # form → WhatsApp deep link → confirmation w/ EFT
+    privacy.astro       # POPIA notice incl. cookies/storage
+    terms.astro
+    products/[...slug].astro  # 22 product detail pages (gallery, JSON-LD, related, add-to-cart)
+```
+
+Page count: **31 visitor-facing pages** (Home, Range, Gallery, About, Contact, Cart,
+Checkout, Privacy, Terms + 22 products) **+ /admin** (private, noindex) = 32 HTML files.
+
+---
+
+## 4. DESIGN SYSTEM (approved — keep it)
+
+- **Aesthetic:** clean, all-white, airy, editorial/gallery feel (inspired by
+  karibugardenpots.com). Big imagery, lots of whitespace, minimal text per item.
+- **Palette (CSS tokens in `src/styles/tokens.css`):**
+  - Botanical green `#2E4A3D` (primary/headings/buttons), dark `#23392F`
+  - Warm stone `#B7AEA1`, Paper `#F7F5F0` (used sparingly now), Charcoal `#23241F`
+  - Terracotta `#C06B3E` (single accent, sparing)
+  - **Background is pure white `#FFFFFF`**; `--surface-subtle: #faf9f6` for rare bands
+- **Type:** Fraunces (serif, weight 400 for large headings), Inter (sans body).
+- **Product cards:** borderless, framed square image + gentle hover zoom, centered
+  serif name + muted price. **No category/dimensions on the card** (kept minimal).
+- **Grid:** shared `.product-grid` = 2 cols mobile / 3 cols ≥720px, generous gaps.
+- **Trust badges:** *Locally Made · Durable & Weather Resistant · Indoor & Outdoor
+  Use · Drainage Holes Included · Unique Handcrafted Designs* (slim uppercase strip).
+- **Critical CSS fix:** global `[hidden]{display:none !important}` in tokens.css —
+  product cards use `display:flex`, which otherwise overrides the `hidden` attribute
+  and breaks the category filter / toggles. KEEP THIS.
+
+---
+
+## 5. HOMEPAGE LAYOUT (current, approved)
+
+1. **Hero** — tagline (big serif), framing line, ONE primary CTA "Shop the
+   collection", quiet "or order on WhatsApp →" text link. (No eyebrow.)
+2. **Shop by category** — 4 cards (Statement, Planters, Bowls & Trays, Garden
+   Features) with live counts + representative photo → link to filtered /shop.
+3. **"View all 22 pieces"** button (below the category section).
+4. **Trust strip** (slim).
+5. **Our craft** — heading *"One piece at a time for you"*; text: *"Built from a
+   premium concrete mix, our planters and garden features are perfect for your cozy
+   indoor and outdoor spaces — complete with built-in drainage holes so your plants
+   thrive."* + WhatsApp / Call buttons.
+6. Footer.
+   - **There is NO "Featured pieces" section** (removed by owner request).
+
+---
+
+## 6. PRODUCT CATALOGUE — 22 PRODUCTS (content collection `products`)
+
+Schema (`src/content.config.ts`): `code, name, category (enum: Statement | Planters |
+Bowls & Trays | Garden Features), dimensions, price (int ZAR), description, image,
+altImages[], inStock (bool), featured (bool), order (int)`.
+Image fields store full repo paths e.g. `/src/assets/products/sm1.png` (resolver is
+basename-tolerant). Prices ZAR, no VAT.
+
+| Code | Name | Category | Dimensions | Price | Image | Featured |
+|------|------|----------|-----------|-------|-------|----------|
+| SM1  | Figure Relief Statement Planter | Statement | 55 × 70 cm | R749 | sm1.png | no |
+| SM2  | Tall Slim Planter | Statement | 34 × 60 cm | R549 | sm2.png | no |
+| SM3  | Butterfly Medium Planter | Planters | 37 × 33 cm | R399 | sm3.png | **yes** |
+| SM4  | Textured Medium Planter | Planters | 37 × 33 cm | R399 | sm4.png | no |
+| SM5  | Island Face | Garden Features | 20 × 68 cm | R499 | sm5.png | **yes** |
+| SM6  | Bird Bath | Garden Features | 40 × 56 cm | R499 | sm6.png | **yes** |
+| SM7  | Weathered Statement Planter | Statement | 55 × 70 cm | R749 | sm7.png | no |
+| SM8  | Window Box Planter | Planters | 86 × 32 × 26 cm | R499 | sm8.png | **yes** |
+| SM9  | Floral Round Planter | Planters | 35 × 30 cm | R279 | sm9.png | no |
+| SM10 | Round Planter | Planters | 35 × 30 cm | R279 | sm10.png | no |
+| SM11 | Rectangular Planter | Planters | 67 × 27 × 26 cm | R399 | sm11.png | no |
+| SM12 | Oval Planter | Planters | 30 × 30 cm | R299 | sm12.png | no |
+| SM13 | Tapered Planter | Planters | 30 × 40 cm | R299 | sm13.png | no |
+| SM14 | Urn Planter | Planters | 40 × 50 cm | R399 | sm14.png | no |
+| SM15 | Tall Square Planter | Statement | 40 × 58 cm | R549 | sm15.png | no |
+| SM16 | Figure Relief Bowl | Bowls & Trays | 30 × 26 cm | R219 | sm16.png | no |
+| SM17 | Woven Basket Planter | Planters | 30 × 30 cm | R299 | sm17.png | no |
+| SM18 | Oval Basket Planter | Bowls & Trays | 40 × 20 cm | R279 | sm18.png | no |
+| COK1 | Square Tray Planter | Bowls & Trays | 39 × 31 × 10 cm | R169 | cok1.png | no |
+| COK2 | Rectangular Tray Planter | Bowls & Trays | 36 × 28 × 10 cm | R129 | cok2.png | no |
+| COK3 | Round Bowl Planter | Bowls & Trays | 28 × 20 cm | R119 | cok3.png | no |
+| COK4 | Small Round Planter | Bowls & Trays | 22 × 18 cm | R40 | cok4.png | no |
+
+Category counts: Statement 4 · Planters 10 · Bowls & Trays 6 · Garden Features 2 = 22.
+COK1 & COK2 also carry `cok1-cok2-group.png` as a gallery alt image.
+Each product has a hand-written 2–3 sentence description (handcrafted concrete,
+indoor/outdoor, drainage holes).
+
+---
+
+## 7. KEY DECISIONS LOG (so they aren't re-litigated)
+
+1. **COK4 price = R40** (owner corrected from the R69 in the original brief).
+2. **"Duplicate" pairs are DISTINCT products — kept separate, NOT merged.** The
+   photos proved they differ: SM1 (running-figure relief) vs SM7 (plain weathered);
+   SM3 (butterfly) vs SM4 (plain textured); SM9 (daisy) vs SM10 (plain). Renamed to
+   match their actual photos. → 22 products total.
+3. **Image filename swap:** in the owner's zip, sm16=basket and sm17=figure bowl, the
+   reverse of the listing names. Figure bowl was placed on **SM16 (Figure Relief
+   Bowl, Bowls & Trays)** and the basket on **SM17 (Woven Basket Planter, Planters)**
+   so categories/sizes stay accurate.
+4. **Cape Town → Pretoria** everywhere (exact address TBC).
+5. **"cement" → "concrete"** standardised across all copy.
+6. **Local delivery fee = R150.**
+7. **Bestsellers / featured flags:** SM3, SM6, SM8, Island Face (SM5). (The homepage
+   Featured section was later removed, but flags remain for future use.)
+8. Nav label **"Shop" → "Range"** (route stays `/shop`; page heading "Our range").
+9. Added **Home** nav link; removed hero "Handcrafted in Cape Town" eyebrow.
+10. Removed company **reg number** from footer; trimmed copyright to
+    *"© YEAR Earthecho Designs. Prices in ZAR; no VAT charged."*
+
+---
+
+## 8. FEATURES BUILT (all working & verified)
+
+- **Catalogue:** 22 product pages from the collection; shop grid with **category
+  filter** (deep-linkable `/shop?category=Planters`, shareable URL) + **price sort**.
+- **Product pages:** image gallery + thumbnails, dimensions, description, quantity,
+  **Add to cart**, **Order on WhatsApp**, JSON-LD Product schema, "You may also like"
+  related row (3), per-product OG image = the product photo.
+- **Cart** (client-side, `localStorage`, no server): edit qty, remove, delivery
+  selector, live subtotal/total; header badge count.
+- **WhatsApp checkout:** form (name, phone, optional email, delivery, conditional
+  address) → builds a pre-filled `wa.me/27796806971` message → opens it → confirmation
+  screen with generated order ref (EE-YYMMDD-XXXX) + EFT details (from env) + clears
+  cart. Verified end-to-end.
+- **Gallery:** masonry + lightbox, CMS-editable (6 lifestyle photos seeded).
+- **Contact:** enquiry form (Formspree via `PUBLIC_FORMSPREE_ID`, WhatsApp/email
+  fallback), Google map embed of Pretoria, details, FB/IG buttons.
+- **SEO:** sitemap-index.xml, robots.txt, per-page titles/descriptions, canonical,
+  Open Graph + Twitter, JSON-LD Product (all products) + LocalBusiness
+  (Contact/About, Pretoria/Gauteng, sameAs = FB/IG/Google), descriptive alt text,
+  `<html lang="en-ZA">`, WebP images, branded og-default.jpg.
+- **Security headers (vercel.json):** HSTS, Content-Security-Policy (scoped to the
+  hosts actually used — fonts, Google Maps, unpkg/CMS, GitHub API, analytics),
+  X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy.
+- **Cookies/POPIA:** informational, dismissible "essential storage only, no tracking
+  cookies" notice; Privacy page updated. No third-party trackers.
+
+---
+
+## 9. CONFIG VALUES & ENV VARS
+
+- Public settings: **`src/config.ts`** (business, contacts, delivery incl. `localFee:
+  150`, `deliveryOptions`, socials incl. `instagramUrl`, `trustBadges`,
+  `productCategories`, `whatsappLink()` helper).
+- Env vars (set in Vercel → Project → Settings → Environment Variables; `.env.example`
+  documents them). All PUBLIC_* are optional and OFF unless set:
+  | Var | Purpose |
+  |-----|---------|
+  | `EFT_BANK`, `EFT_ACCOUNT_NUMBER`, `EFT_BRANCH_CODE`, `EFT_ACCOUNT_NAME` | EFT shown ONLY on confirmation screen |
+  | `PUBLIC_FORMSPREE_ID` | enables Contact enquiry form |
+  | `PUBLIC_GSC_VERIFICATION` | Google Search Console HTML-tag verification |
+  | `PUBLIC_CF_ANALYTICS_TOKEN` | Cloudflare Web Analytics (cookieless) |
+  Known EFT values: Capitec / 1053935080 / 450105 / Earthecho Designs.
+
+---
+
+## 10. CMS (Phase 4) — owner self-service, no code
+
+Two options, both edit the same content collections (products + gallery):
+- **Pages CMS (recommended, zero setup):** `.pages.yml` in repo root. Owner goes to
+  **app.pagescms.org**, signs in with GitHub, approves the Earthecho repo, edits via
+  guided Products/Gallery forms (name, price, category, dimensions, description,
+  drag-drop photos, in-stock/featured, sort order). Save → commit → Vercel rebuild →
+  live in ~1 min. No Cloudflare/worker needed.
+- **Sveltia CMS (branded /admin):** `public/admin/index.html` + `public/admin/
+  config.yml`. Needs a one-time GitHub OAuth App + the free `sveltia-cms-auth`
+  Cloudflare Worker; put the worker URL in config.yml `base_url`. Branch in config =
+  `claude/quirky-galileo-uu0vpe` (update if the production branch changes).
+- Media stored in `src/assets/products` and `src/assets/gallery`; resolver tolerates
+  bare filenames or full paths. New editors = add as GitHub repo collaborators.
+
+---
+
+## 11. OUTSTANDING / NEXT STEPS
+
+1. **Deploy to Vercel** (owner): Add New → Project → import Khulani0/Earthecho →
+   framework auto = Astro → add the 4 `EFT_*` env vars → Deploy. Branch is already the
+   default, so it deploys as-is. Free Hobby plan; ignore credit-card/Pro prompts.
+2. **Buy `.co.za` domain at Afrihost**, add it in Vercel → Settings → Domains, copy
+   the DNS records into Afrihost. HTTPS automatic. Then update `site` in
+   astro.config.mjs + CMS `site_url` to the real domain.
+3. **Exact Pretoria street address** — update config + Google map + schema when known.
+4. **Google Search Console** — verify (DNS TXT or `PUBLIC_GSC_VERIFICATION`), submit
+   sitemap. Optionally enable cookieless analytics (Vercel Web Analytics toggle or
+   `PUBLIC_CF_ANALYTICS_TOKEN`).
+5. **Account security:** turn on 2FA on GitHub + Vercel; keep repo collaborators tight.
+6. **Payfast** card payments — later (serverless functions + Payfast; don't rebuild).
+7. (Optional) Make social links more prominent as icons; consider a `main` branch for
+   long-term Vercel cleanliness (ask before creating/merging branches).
+
+---
+
+## 12. GIT HISTORY (for reference)
+
+```
+b6a084a Add free security headers + SEO monitoring hooks
+988a100 Content & nav refinements: full name, Range nav, Home link, Pretoria, concrete
+df6cf1d Fix category filtering: make the hidden attribute always win
+85baa7c Phases 4-6: Gallery, CMS, contact form, SEO fixes, cookies, handover
+734a9ca Redesign for a calmer, editorial premium feel
+20012d8 Add final 5 photos; all-white premium redesign, fully responsive
+db8eb01 UX: category browsing, related products, deep-linkable filters; finalize SM14-18
+a44ef13 Add product photos; un-merge duplicate pairs into 22 accurate listings
+6b8b9e3 Phases 1-3: catalogue, cart, and WhatsApp checkout
+e29ca5f Phase 0: Astro skeleton
+```
+
+**The site is complete and working** through all 6 planned phases + gallery + SEO +
+security. Remaining items are owner actions (deploy, domain, address, Search Console)
+and the optional Payfast upgrade. Continue from this state.
