@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { deliveryOptions, contacts, business } from '../config';
+import { deliveryOptions, deliveryFeeNotice, contacts, business } from '../config';
 import { eft, hasEft } from '../lib/eft';
 ---
 
@@ -15,11 +15,15 @@ import { eft, hasEft } from '../lib/eft';
         <h1>Checkout</h1>
         <p class="lead">
           Fill in your details and we'll send your order straight to us on
-          WhatsApp. We confirm delivery and payment with you before anything is
-          finalised — no card payment is taken on this site.
+          WhatsApp. We confirm your order, and the delivery fee if you choose
+          delivery, with you before you pay. No card payment is taken on this
+          site.
         </p>
 
         <div class="review" id="order-review"><!-- rendered by JS --></div>
+        <p class="delivery-notice" id="delivery-notice" hidden>
+          {deliveryFeeNotice}
+        </p>
 
         <form id="checkout-form" novalidate>
           <div class="field">
@@ -72,7 +76,7 @@ import { eft, hasEft } from '../lib/eft';
               id="address"
               name="address"
               rows="3"
-              placeholder="Street, suburb, city, postal code"></textarea>
+              placeholder="Street, suburb, city (and postal code if you know it)"></textarea>
           </div>
 
           <p class="err" id="form-error" hidden></p>
@@ -113,8 +117,8 @@ import { eft, hasEft } from '../lib/eft';
             <h2>What happens next</h2>
             <ol>
               <li>
-                We reply on WhatsApp to confirm stock, delivery and the final
-                total (including any courier quote).
+                We reply on WhatsApp to confirm stock and your final total,
+                including the delivery fee if you chose delivery.
               </li>
               <li>Once confirmed, you pay by EFT using the details below.</li>
               <li>We arrange collection or delivery of your pieces.</li>
@@ -176,7 +180,7 @@ import { eft, hasEft } from '../lib/eft';
     clearCart,
     type CartItem,
   } from '../scripts/cart';
-  import { deliveryOptions, contacts } from '../config';
+  import { deliveryOptions, deliveryFeeNotice, contacts } from '../config';
 
   const DELIVERY_KEY = 'earthecho_delivery_v1';
   const rand = (n: number) => `R${n.toLocaleString('en-ZA')}`;
@@ -212,10 +216,18 @@ import { eft, hasEft } from '../lib/eft';
           )}</span></div>`,
       )
       .join('');
+    const opt = currentDelivery();
+    const deliveryText =
+      opt.fee === null ? 'To be confirmed' : opt.fee === 0 ? 'Free' : rand(opt.fee);
+    const totalText =
+      opt.fee === null ? `${rand(subtotal())} + delivery` : rand(subtotal() + opt.fee);
     reviewEl.innerHTML = `
       <h2 class="rev-title">Your order</h2>
       ${rows}
-      <div class="rev-row rev-sub"><span>Subtotal</span><span>${rand(subtotal())}</span></div>`;
+      <div class="rev-row rev-sub"><span>Subtotal</span><span>${rand(subtotal())}</span></div>
+      <div class="rev-row"><span>Delivery</span><span>${deliveryText}</span></div>
+      <div class="rev-row rev-total"><span>Total</span><span>${totalText}</span></div>`;
+    document.getElementById('delivery-notice')!.hidden = opt.fee !== null;
   }
 
   // --- Restore saved delivery choice & toggle address ---
@@ -237,6 +249,7 @@ import { eft, hasEft } from '../lib/eft';
       r.addEventListener('change', () => {
         localStorage.setItem(DELIVERY_KEY, currentDelivery().id);
         toggleAddress();
+        renderReview();
       }),
     );
 
@@ -265,13 +278,13 @@ import { eft, hasEft } from '../lib/eft';
     const sub = subtotal();
     const deliveryLine =
       opt.fee === null
-        ? `${opt.label} (quote on request)`
+        ? `${opt.label} (fee to be calculated by distance and confirmed with you)`
         : opt.fee === 0
           ? `${opt.label} (Free)`
           : `${opt.label} (${rand(opt.fee)})`;
     const total =
       opt.fee === null
-        ? `${rand(sub)} + delivery quote`
+        ? `${rand(sub)} + delivery fee (to be confirmed)`
         : rand(sub + opt.fee);
 
     let msg = `New order — Earthecho Designs\nRef: ${ref}\n\n`;
@@ -356,6 +369,19 @@ import { eft, hasEft } from '../lib/eft';
     justify-content: space-between;
     padding: var(--space-2) 0;
     font-size: var(--text-sm);
+  }
+  :global(.rev-total) {
+    font-weight: 700;
+    border-top: 1px solid var(--border-soft);
+    margin-top: var(--space-2);
+  }
+  .delivery-notice {
+    font-size: var(--text-sm);
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    border-left: 3px solid var(--accent);
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-6);
   }
   :global(.rev-sub) {
     border-top: 1px solid var(--border-soft);

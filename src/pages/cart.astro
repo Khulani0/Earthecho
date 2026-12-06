@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { deliveryOptions } from '../config';
+import { deliveryOptions, deliveryFeeNotice } from '../config';
 ---
 
 <BaseLayout
@@ -63,6 +63,9 @@ import { deliveryOptions } from '../config';
             </div>
           </dl>
 
+          <p class="delivery-notice" id="delivery-notice" hidden>
+            {deliveryFeeNotice}
+          </p>
           <p class="vat-note">Prices in ZAR. No VAT charged.</p>
           <a class="btn btn-primary btn-block" href="/checkout" id="checkout-btn"
             >Checkout</a
@@ -135,8 +138,11 @@ import { deliveryOptions } from '../config';
 
     const deliveryEl = document.getElementById('sum-delivery')!;
     const totalEl = document.getElementById('sum-total')!;
+    const notice = document.getElementById('delivery-notice')!;
+    notice.hidden = fee !== null;
     if (fee === null) {
-      deliveryEl.textContent = 'Quote on request';
+      // No fee is added until it has been confirmed on WhatsApp.
+      deliveryEl.textContent = 'To be confirmed';
       totalEl.textContent = `${rand(sub)} + delivery`;
     } else {
       deliveryEl.textContent = fee === 0 ? 'Free' : rand(fee);
@@ -370,6 +376,15 @@ import { deliveryOptions } from '../config';
     border-top: 1px solid var(--border-soft);
     padding-top: var(--space-3);
     margin-top: var(--space-2);
+  }
+  .delivery-notice {
+    font-size: var(--text-sm);
+    color: var(--text);
+    background: color-mix(in srgb, var(--color-terracotta, #c06b3e) 9%, transparent);
+    border-left: 3px solid var(--color-terracotta, #c06b3e);
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-3);
   }
   .vat-note {
     font-size: var(--text-xs);

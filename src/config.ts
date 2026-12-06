@@ -54,43 +54,43 @@ export const contacts = {
 };
 
 export const delivery = {
-  // Local (Pretoria) delivery flat fee (ZAR).
-  localFee: 150,
-  collectionSuburb: 'Pretoria',
+  // Where customers collect their order from.
+  collectionSuburb: 'Soshanguve',
 };
 
-export type DeliveryOptionId = 'collection' | 'cape-town' | 'national';
+export type DeliveryOptionId = 'collection' | 'delivery';
 
 export interface DeliveryOption {
   id: DeliveryOptionId;
   label: string;
-  /** Flat fee in ZAR, or null when the cost is quoted separately. */
+  /**
+   * Fee in ZAR. 0 = free. null = not known yet: we calculate it by distance and
+   * confirm it on WhatsApp before the customer pays. A null fee is never added
+   * to the cart or checkout totals.
+   */
   fee: number | null;
   note: string;
   /** Whether this option needs a delivery address from the customer. */
   needsAddress: boolean;
 }
 
+/** Shown wherever a delivery fee is not yet included in a total. */
+export const deliveryFeeNotice =
+  'The delivery fee is not included in this total. We calculate it by distance and confirm it with you on WhatsApp before you pay.';
+
 export const deliveryOptions: DeliveryOption[] = [
   {
     id: 'collection',
     label: `Collect from ${delivery.collectionSuburb}`,
     fee: 0,
-    note: 'Free — we arrange a pickup time with you.',
+    note: 'Free. We will arrange a collection time with you on WhatsApp.',
     needsAddress: false,
   },
   {
-    id: 'cape-town',
-    label: 'Pretoria local delivery',
-    fee: delivery.localFee,
-    note: 'Flat fee for delivery within the Pretoria area.',
-    needsAddress: true,
-  },
-  {
-    id: 'national',
-    label: 'National delivery — quote on request',
+    id: 'delivery',
+    label: 'Delivery',
     fee: null,
-    note: 'Concrete is heavy and fragile, so we get you a courier quote before you pay. We contact you to confirm.',
+    note: 'The fee is calculated by distance and confirmed with you on WhatsApp before you pay.',
     needsAddress: true,
   },
 ];
