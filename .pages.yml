@@ -120,9 +120,40 @@ content:
       - name: caption
         label: Caption
         type: string
-        description: "Short description of the photo (also used for accessibility)."
+        description: "One short line saying what the photo shows, e.g. A round planter with pink petunias. Shown under the photo when it is opened large, and read aloud for blind visitors. Describe only what you can see."
       - name: order
         label: Sort order
         type: number
         default: 99
         description: "Lower numbers show first."
+
+  - name: reviews
+    label: Customer reviews
+    type: collection
+    path: src/content/reviews
+    filename: 'review-{year}{month}{day}-{hour}{minute}{second}.md'
+    view:
+      primary: name
+      fields: [name, date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: name
+        label: Customer name
+        type: string
+        required: true
+        description: "As shown on Google, e.g. Thandi M."
+      - name: text
+        label: Review text
+        type: text
+        required: true
+        description: "Copy the customer's words exactly as written on Google. Only add REAL reviews."
+      - name: date
+        label: When
+        type: string
+        description: "e.g. March 2026, as shown on Google."
+      - name: link
+        label: Link to the review on Google
+        type: string
+        description: "Optional. Paste the web address of the review or your Google Business page."

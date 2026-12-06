@@ -117,6 +117,39 @@ export const deliveryOptions: DeliveryOption[] = [
 ];
 
 /**
+ * ANNOUNCEMENT BAR (a slim strip above the header).
+ * Hidden by default. To use it for trading hours, a holiday delivery notice or
+ * similar: set `enabled` to true and write a short `message`. Optionally add a
+ * `linkText` and `href` (for example '/contact' or a WhatsApp link).
+ * Example:
+ *   enabled: true,
+ *   message: 'Closed 24 December to 2 January. Orders sent now ship from 3 January.',
+ */
+export const announcement = {
+  enabled: false,
+  message: '',
+  linkText: '',
+  href: '',
+};
+
+/**
+ * SIZE AND WEIGHT per piece, keyed by product code (UPPER CASE).
+ * The size normally comes from the product's own "Dimensions" field in Pages CMS.
+ * Use this list to (a) add a measured WEIGHT and (b) override a size if needed.
+ * Only fill in what has really been measured: nothing is shown for a piece
+ * until you do. Example:
+ *   SM5: { weightKg: 18 },
+ *   SM6: { weightKg: 25, size: '40 x 78 cm' },
+ */
+export const productSpecs: Record<string, { weightKg?: number; size?: string }> = {};
+
+/** One plain sentence shown under the price on every product page. */
+export const productDeliveryNote = `Collect free from ${delivery.collectionSuburb}, or have it delivered. We confirm the delivery fee with you on WhatsApp before you pay.`;
+
+/** Plain text payment line (footer). */
+export const paymentLine = 'Pay by EFT, confirmed on WhatsApp.';
+
+/**
  * Trust facts shown on the home page strip, product pages and About page.
  * Only true statements: no invented years, numbers, reviews or awards.
  */

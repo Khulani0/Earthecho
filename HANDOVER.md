@@ -65,7 +65,27 @@ Open it and use the **delete** option. Or, to keep it for later, switch
 ### Gallery photos
 **Gallery → Add**, upload the photo, write a short caption (it also helps blind
 visitors and Google), choose a sort order, and **Save**. To remove one, open it and
-delete it.
+delete it. The caption should say only what the photo shows (for example "A round
+planter with pink petunias").
+
+### Customer reviews (hidden until you add real ones)
+**Customer reviews → Add**. Type the customer's name, paste their words exactly as
+written on Google, add the month (for example "March 2026") and, if you like, the web
+address of the review. As soon as one review exists, a "What customers say" section
+appears on the home page. Only add real reviews. The site never shows star ratings or
+totals, because it cannot check them.
+
+### Notice bar at the top (trading hours, holiday delivery)
+In `src/config.ts`, find `announcement`, change `enabled` to `true` and write the
+message (and, if you want a link, the link words and address). Set it back to `false`
+to hide it again. It is off today.
+
+### Size and weight on product pages
+Each product page shows its size from the **Dimensions** field. Weight is shown only
+when it is recorded in `productSpecs` in `src/config.ts` (for example
+`SM5: { weightKg: 18 }`). If a size or weight is missing, that line simply does not
+appear. When the site is built it prints which pieces still lack a weight. Today no
+piece has a weight yet. Weigh each piece once and send the numbers.
 
 ### Things to know
 - Photos are resized and optimised automatically. Upload the best quality you have.

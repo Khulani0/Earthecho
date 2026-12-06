@@ -1,5 +1,5 @@
 ---
 image: "/src/assets/gallery/garden-2.jpg"
-caption: "Earthecho concrete pieces styled in the garden"
+caption: "A tall face planter overflowing with flowers"
 order: 2
 ---

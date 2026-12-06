@@ -42,4 +42,19 @@ const gallery = defineCollection({
   }),
 });
 
-export const collections = { products, gallery };
+/**
+ * The `reviews`: real Google reviews, added one by one by the owner in the CMS.
+ * While this folder has no entries, the reviews section stays hidden. There is
+ * deliberately no star rating or review count: only the words a customer wrote.
+ */
+const reviews = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/reviews' }),
+  schema: z.object({
+    name: z.string(),
+    text: z.string(),
+    date: z.string().default(''),
+    link: z.string().url().optional(),
+  }),
+});
+
+export const collections = { products, gallery, reviews };

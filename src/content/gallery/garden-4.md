@@ -1,5 +1,5 @@
 ---
 image: "/src/assets/gallery/garden-4.jpg"
-caption: "Earthecho concrete pieces styled in the garden"
+caption: "Two shallow rectangular troughs, one planted with marigolds"
 order: 4
 ---

@@ -5,6 +5,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CategoryShowcase from '../components/CategoryShowcase.astro';
 import ProductCard from '../components/ProductCard.astro';
 import DesignerCard from '../components/DesignerCard.astro';
+import ReviewsSection from '../components/ReviewsSection.astro';
+import SocialBand from '../components/SocialBand.astro';
 import LocalBusinessSchema from '../components/LocalBusinessSchema.astro';
 import WebSiteSchema from '../components/WebSiteSchema.astro';
 import { resolveProductImage } from '../lib/productImages';
@@ -241,6 +243,9 @@ const steps = [
     </div>
   </section>
 
+  <!-- 7b. Real reviews (hidden until the owner adds some in the CMS) -->
+  <ReviewsSection />
+
   <!-- 8. Visit and contact -->
   <section class="section visit" aria-labelledby="visit-title">
     <div class="container visit-grid reveal">
@@ -282,6 +287,9 @@ const steps = [
       </dl>
     </div>
   </section>
+
+  <!-- 9. Social links -->
+  <SocialBand />
 </BaseLayout>
 
 <style>
@@ -292,7 +300,9 @@ const steps = [
     overflow: hidden;
     display: flex;
     align-items: flex-end;
-    min-height: clamp(560px, 92svh, 780px);
+    /* Leaves room under it for the slim cookie notice on a first visit, so the
+       buttons are never hidden behind it. */
+    min-height: min(clamp(560px, 92svh, 780px), calc(100svh - var(--header-height) - 72px));
     background: #16241d;
     color: var(--color-white);
   }

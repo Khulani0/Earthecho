@@ -1,0 +1,82 @@
+---
+// Real customer reviews. Hidden until the owner adds at least one in the CMS
+// ("Customer reviews"). No stars, no totals: only what customers wrote.
+import { getCollection } from 'astro:content';
+
+const reviews = (await getCollection('reviews')).sort((a, b) =>
+  a.id.localeCompare(b.id) * -1,
+);
+---
+
+{
+  reviews.length > 0 && (
+    <section class="section reviews" aria-labelledby="reviews-title">
+      <div class="container">
+        <p class="eyebrow">Kind words</p>
+        <h2 id="reviews-title">What customers say</h2>
+        <ul class="review-list">
+          {reviews.map((r) => (
+            <li class="review reveal">
+              <blockquote>
+                <p>{r.data.text}</p>
+              </blockquote>
+              <p class="review-by">
+                <strong>{r.data.name}</strong>
+                {r.data.date && <span> · {r.data.date}</span>}
+                {r.data.link && (
+                  <>
+                    {' · '}
+                    <a href={r.data.link} target="_blank" rel="noopener">
+                      Read on Google
+                    </a>
+                  </>
+                )}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .reviews {
+    background: var(--color-white);
+  }
+  .review-list {
+    list-style: none;
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+  .review {
+    margin: 0;
+    padding: var(--space-6);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--color-stone) 18%, var(--color-white));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .review blockquote {
+    margin: 0;
+  }
+  .review blockquote p {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    line-height: 1.45;
+  }
+  .review-by {
+    margin: 0;
+    margin-top: auto;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+  .review-by strong {
+    color: var(--color-charcoal);
+  }
+</style>

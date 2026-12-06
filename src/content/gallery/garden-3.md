@@ -1,5 +1,5 @@
 ---
 image: "/src/assets/gallery/garden-3.jpg"
-caption: "Earthecho concrete pieces styled in the garden"
+caption: "A round rimmed planter with a red flowering plant"
 order: 3
 ---

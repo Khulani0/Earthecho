@@ -1,5 +1,5 @@
 ---
 image: "/src/assets/gallery/garden-1.jpg"
-caption: "Earthecho concrete pieces styled in the garden"
+caption: "A fluted pedestal bowl on a flagstone garden path"
 order: 1
 ---

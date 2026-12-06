@@ -1,0 +1,43 @@
+---
+// Plain links to the shop's social pages. No embeds, no third-party scripts.
+import { business } from '../config';
+---
+
+<section class="social-band" aria-label="Follow Earthecho">
+  <div class="container social-inner">
+    <p>See new pieces and finished gardens first.</p>
+    <div class="social-links">
+      <a class="btn btn-outline" href={business.facebookUrl} target="_blank" rel="noopener">
+        Follow on Facebook
+      </a>
+      <a class="btn btn-outline" href={business.instagramUrl} target="_blank" rel="noopener">
+        Follow on Instagram
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .social-band {
+    background: color-mix(in srgb, var(--color-stone) 22%, var(--color-white));
+    padding-block: var(--space-8);
+  }
+  .social-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .social-inner p {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    color: var(--color-charcoal);
+  }
+  .social-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+</style>

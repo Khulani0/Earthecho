@@ -1,5 +1,5 @@
 ---
-import { business, contacts, whatsappLink } from '../config';
+import { business, contacts, mapsLink, paymentLine, whatsappLink } from '../config';
 const a = business.address;
 const year = new Date().getFullYear();
 ---
@@ -18,6 +18,10 @@ const year = new Date().getFullYear();
         {a.suburb}, {a.city}<br />
         {a.region}, {a.country}
       </address>
+      <p>
+        Open {business.hoursLong}<br />
+        <a href={mapsLink()} target="_blank" rel="noopener">Get directions</a>
+      </p>
       <p>
         <a href={`mailto:${business.email}`}>{business.email}</a>
       </p>
@@ -53,7 +57,7 @@ const year = new Date().getFullYear();
   <div class="footer-bottom">
     <div class="container">
       <p>
-        © {year} {business.name}. Prices in ZAR; no VAT charged.
+        © {year} {business.name}. Prices in ZAR; no VAT charged. {paymentLine}
       </p>
     </div>
   </div>
@@ -110,6 +114,10 @@ const year = new Date().getFullYear();
   }
   .site-footer a:hover {
     color: var(--color-white);
+  }
+  .footer-col p a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   .footer-nav {
     display: flex;
