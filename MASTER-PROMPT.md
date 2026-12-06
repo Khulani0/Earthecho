@@ -73,7 +73,7 @@
 
 - **Astro ^7** (currently 7.0.6), `output: 'static'`, `@astrojs/sitemap ^3`.
 - Node **24** (pinned in `.nvmrc` + `engines`), npm. `npm run dev | build | preview | deploy`.
-- Google Fonts: **Fraunces** (serif headings) + **Inter** (sans body), preloaded.
+- Fonts: **Fraunces** (serif headings, italic for accent words) + **Inter** (sans body), self-hosted in `public/fonts/` (SIL Open Font License, Latin subset) and preloaded. No Google Fonts request.
 - Images optimised at build via `astro:assets` (<Image>) → WebP.
 - Hosting: **Cloudflare Workers with static assets (free)**. `wrangler.jsonc`: name
   `earthecho-designs`, assets `./dist`, `not_found_handling: "404-page"`, no `main`.
@@ -117,7 +117,8 @@ src/
     Footer.astro            # contacts, links (FB/IG/Google), copyright (no reg no.)
     ProductCard.astro       # gallery-style card: image + name + price (centered)
     ProductImage.astro      # optimised <Image> + "photo coming soon" fallback
-    CategoryShowcase.astro  # homepage "Shop by category" (4 cards, counts)
+    CategoryShowcase.astro  # homepage "Shop by category" (4 image tiles, counts)
+    DesignerCard.astro      # Thabiso profile card (home story band + About)
     TrustBadges.astro       # slim uppercase trust strip
     WhatsAppFab.astro       # floating WhatsApp button
     CookieNotice.astro      # dismissible essential-storage notice (POPIA)
@@ -166,28 +167,44 @@ Checkout, Privacy, Terms + 22 products) **+ 404** (noindex) = 32 HTML files.
 - **Product cards:** borderless, framed square image + gentle hover zoom, centered
   serif name + muted price. **No category/dimensions on the card** (kept minimal).
 - **Grid:** shared `.product-grid` = 2 cols mobile / 3 cols ≥720px, generous gaps.
-- **Trust badges:** *Locally Made · Durable & Weather Resistant · Indoor & Outdoor
-  Use · Drainage Holes Included · Unique Handcrafted Designs* (slim uppercase strip).
+- **Trust facts (`trustBadges`):** *Designed by hand in Soshanguve, Pretoria · Over a
+  decade of design experience · Concrete made for sun and rain · Drainage holes
+  included · Collect free or have it delivered · Pay by EFT, confirmed on WhatsApp*.
+- **Copy rules:** say concrete, never cement; no em dashes in site copy.
 - **Critical CSS fix:** global `[hidden]{display:none !important}` in tokens.css —
   product cards use `display:flex`, which otherwise overrides the `hidden` attribute
   and breaks the category filter / toggles. KEEP THIS.
 
 ---
 
-## 5. HOMEPAGE LAYOUT (current, approved)
+## 5. HOMEPAGE LAYOUT (current, approved; redesigned 2026-12-06)
 
-1. **Hero** — tagline (big serif), framing line, ONE primary CTA "Shop the
-   collection", quiet "or order on WhatsApp →" text link. (No eyebrow.)
-2. **Shop by category** — 4 cards (Statement, Planters, Bowls & Trays, Garden
-   Features) with live counts + representative photo → link to filtered /shop.
-3. **"View all 22 pieces"** button (below the category section).
-4. **Trust strip** (slim).
-5. **Our craft** — heading *"One piece at a time for you"*; text: *"Built from a
-   premium concrete mix, our planters and garden features are perfect for your cozy
-   indoor and outdoor spaces — complete with built-in drainage holes so your plants
-   thrive."* + WhatsApp / Call buttons.
-6. Footer.
-   - **There is NO "Featured pieces" section** (removed by owner request).
+Photo-led, calm, premium. Order:
+1. **Hero**: full-width photo (gallery garden-2, the planted Island Face) with a deep
+   green gradient; on desktop the photo fills the right side, on phones the top.
+   Headline = tagline with **"Nature's"** in italic terracotta Fraunces; subline =
+   `business.framing`; buttons "Shop the collection" + "Order on WhatsApp". Slow
+   CSS zoom (scale 1 to 1.06 over 20 s). AVIF/WebP srcset, preloaded.
+2. **Trust strip**: the 6 true facts in `trustBadges` (no invented numbers/reviews).
+3. **Shop by category**: 4 image tiles with counts and hover zoom. Lifestyle photo
+   only where a gallery photo shows that category (Planters garden-5 = SM17, Bowls &
+   Trays garden-4 = COK1/COK2, Garden Features garden-1 = SM6); Statement uses the
+   SM1 product photo on a stone panel.
+4. **Featured pieces**: 8 cards, bestsellers (`featured`) first, then `order`.
+   (Brought back by the owner's 2026-12-06 brief.)
+5. **Our story** band: photo + first two About paragraphs + DesignerCard + link.
+6. **How ordering works**: 4 numbered steps; goods released only when the money
+   shows in the bank.
+7. **Gallery teaser**: 6 photos linking to /gallery.
+8. **Visit and contact**: address, hours, Google Maps link, WhatsApp. Then footer.
+
+Motion: `.reveal` sections fade up 16 px over 500 ms (only once JS is confirmed;
+3 s failsafe), image zoom on hover, header shadow on scroll. All off under
+`prefers-reduced-motion`. No carousels, no libraries.
+Fonts are self-hosted (`public/fonts`). Small terracotta text uses
+`--color-terracotta-deep` (#a3532b) for contrast; large text keeps #C06B3E.
+About page: approved story in `aboutStory` (config.ts), designer card, hidden
+process-photo slot (`aboutProcessPhotos`).
 
 ---
 

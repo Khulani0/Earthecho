@@ -53,7 +53,8 @@ GitHub. There is nothing to install and no server.
    - **Main photo**: upload a clear photo on a **plain white background**.
    - **More photos** (optional): extra angles, shown as thumbnails.
    - **In stock**: switch off to show the piece as out of stock.
-   - **Bestseller**: a marker for later; not shown on the site right now.
+   - **Bestseller**: bestsellers appear first under "Featured pieces" on the home
+     page. The home page shows 8 pieces: bestsellers first, then by sort order.
    - **Sort order**: lower numbers appear first in the range.
 2. Click **Save**. The product page, share picture and listing build themselves.
 
@@ -72,6 +73,19 @@ delete it.
 - **Adding another editor:** invite them as a **collaborator** on the GitHub
   repository (GitHub → repository → Settings → Collaborators). They then sign in to
   Pages CMS the same way.
+
+### Home page photos and the About page
+- The **home page hero** uses the gallery photo of the planted Island Face. The
+  **category tiles** use gallery photos that show a piece from that category; the
+  Statement tile shows a product photo until a garden photo of a Statement piece
+  exists. Ask your developer to swap these when you have new photos.
+- **Thabiso's card** (home page and About): to add his **surname** or a **portrait
+  photo**, put the photo in `src/assets/about/` and fill in the `designer` block in
+  `src/config.ts` (the lines are marked TODO).
+- **Workshop photos** on the About page: add 2 or 3 photos to `src/assets/about/`
+  and list them in `aboutProcessPhotos` in `src/config.ts`. The section stays
+  hidden until then.
+- The About story itself is in `aboutStory` in `src/config.ts`.
 
 ## 4. Business details (address, phones, payment details)
 
@@ -135,7 +149,7 @@ don't apply. What matters:
 
 1. **Security headers — done.** `public/_headers` makes browsers always use HTTPS,
    blocks other websites from embedding your pages, and only lets your pages load
-   their own files, Google Fonts and the Google map.
+   their own files (including the fonts) and the Google map.
 2. **Protect your accounts — this is the real risk.** Turn on **two-factor
    authentication (2FA)** on **GitHub** and **Cloudflare**, and only add people you
    trust as repository collaborators.

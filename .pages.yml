@@ -91,7 +91,7 @@ content:
         label: Bestseller
         type: boolean
         default: false
-        description: "Marks a bestseller. Not shown on the site at the moment."
+        description: "Bestsellers are shown first under Featured pieces on the home page (8 pieces in total)."
       - name: order
         label: Sort order
         type: number
