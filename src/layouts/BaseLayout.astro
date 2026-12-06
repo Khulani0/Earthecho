@@ -11,12 +11,15 @@ interface Props {
   description?: string;
   /** Optional absolute or site-relative OG image path. */
   ogImage?: string;
+  /** Ask search engines not to list this page (cart, checkout). */
+  noindex?: boolean;
 }
 
 const {
   title,
   description = business.framing,
   ogImage = '/og-default.jpg',
+  noindex = false,
 } = Astro.props;
 
 const fullTitle =
@@ -46,6 +49,7 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     {
       gscVerification && (

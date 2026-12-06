@@ -7,5 +7,10 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://earthecho.co.za',
   output: 'static',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      // Cart and checkout are private shopping steps, not pages to list on Google.
+      filter: (page) => !/\/(cart|checkout)\/?$/.test(page),
+    }),
+  ],
 });
