@@ -1,5 +1,5 @@
 ---
-import { business, contacts, SITE_URL } from '../config';
+import { business, contacts, DELIVERY_AREA, SITE_URL } from '../config';
 const addr = business.address;
 
 // LocalBusiness structured data — powers local SEO (Google Maps, "concrete
@@ -41,8 +41,8 @@ const schema = {
     },
   ],
   areaServed: [
-    { '@type': 'City', name: addr.city },
-    { '@type': 'Country', name: 'South Africa' },
+    // Delivery is only offered inside this area; everyone else collects.
+    { '@type': 'City', name: DELIVERY_AREA },
   ],
   openingHours: 'Mo-Sa 09:00-17:00',
   priceRange: 'R40–R749',

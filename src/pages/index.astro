@@ -16,6 +16,8 @@ import {
   aboutStory,
   business,
   contacts,
+  DELIVERY_AREA,
+  deliveryMinText,
   mapsLink,
   trustBadges,
   whatsappLink,
@@ -67,11 +69,11 @@ const steps = [
   },
   {
     title: 'Send your order on WhatsApp',
-    text: `Checkout opens WhatsApp with your order filled in. ${contacts.ordersName} confirms it with you there, and the delivery fee if you chose delivery.`,
+    text: `Checkout opens WhatsApp with your order filled in. ${contacts.ordersName} confirms it with you there, and, if you chose delivery, the delivery fee.`,
   },
   {
     title: 'Pay by EFT, then collect or receive',
-    text: `Pay with the bank details on your order screen, using your order number as the reference. Collect free from ${business.address.suburb}, or have it delivered.`,
+    text: `Pay with the bank details on your order screen, using your order number as the reference. Collect free from ${business.address.suburb}. Delivery within ${DELIVERY_AREA} is available for orders of ${deliveryMinText} and over.`,
   },
   {
     title: 'We confirm and prepare',
@@ -281,7 +283,7 @@ const steps = [
           </dd>
         </div>
         <div>
-          <dt>Production</dt>
+          <dt>{contacts.productionLabel}</dt>
           <dd>
             {contacts.productionName},{' '}
             <a href={`tel:+${contacts.productionNumber}`}>{contacts.productionPhoneDisplay}</a>

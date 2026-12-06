@@ -12,7 +12,9 @@ Plain-language guide to how your website works and how to run it. No code needed
 - **No database, no server, no monthly software fees.** Products and gallery photos
   are files in the repository.
 - **Orders happen over WhatsApp.** You confirm the order (and the delivery fee, if the
-  customer chose delivery) on WhatsApp. The customer then pays by EFT using the
+  customer chose delivery) on WhatsApp. We do not deliver small orders: delivery is only
+  offered within Pretoria for orders of R1,500 and over. Everyone else collects from the
+  workshop, or messages you to ask what can be arranged. The customer then pays by EFT using the
   payment details shown on the order-confirmation screen.
 - In one line: *static Astro + Pages CMS + WhatsApp checkout, no database, hosted on Cloudflare.*
 
@@ -93,6 +95,14 @@ for you) in Excel or Google Sheets. It lists all 22 pieces. For each piece:
 3. **Weight kg**: weigh it on a scale (stand on a bathroom scale with it, then without).
 Type the numbers in the blank columns, then copy them into each product in Pages CMS.
 When the site is built it prints which pieces still lack numbers.
+
+### The delivery rule
+Delivery is offered only within Pretoria and only when the order is R1,500 or more. The two
+numbers are `DELIVERY_MIN_ORDER` and `DELIVERY_AREA` at the top of the delivery section in
+`src/config.ts`. Change them there and the cart, checkout, product pages, footer and
+Delivery and returns page all follow. Below the minimum, the Delivery choice is greyed out
+in the cart and checkout and the customer is told how much more to add. A planned
+distance-based delivery estimator was cancelled on 6 December 2026 and will not be built.
 
 ### Delivery and returns page
 The wording lives in `src/pages/delivery-and-returns.astro`. It is linked from the footer,

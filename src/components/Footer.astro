@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { business, contacts, mapsLink, paymentLine, whatsappLink } from '../config';
+import { business, contacts, deliveryRuleShort, mapsLink, paymentLine, whatsappLink } from '../config';
 const a = business.address;
 const year = new Date().getFullYear();
 ---
@@ -23,13 +23,14 @@ const year = new Date().getFullYear();
         Open {business.hoursLong}<br />
         <a href={mapsLink()} target="_blank" rel="noopener">Get directions</a>
       </p>
+      <p>{deliveryRuleShort}.</p>
       <p>
         <a href={`mailto:${business.email}`}>{business.email}</a>
       </p>
       <p>
         Orders and WhatsApp: {contacts.ordersName},{' '}
         <a href={`tel:+${contacts.whatsappNumber}`}>{contacts.ordersPhoneDisplay}</a><br />
-        Production: {contacts.productionName},{' '}
+        {contacts.productionLabel}: {contacts.productionName},{' '}
         <a href={`tel:+${contacts.productionNumber}`}>{contacts.productionPhoneDisplay}</a>
       </p>
     </div>
@@ -116,6 +117,7 @@ const year = new Date().getFullYear();
     color: var(--color-white);
   }
   .footer-col p a {
+    white-space: nowrap;
     text-decoration: underline;
     text-underline-offset: 2px;
   }

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { business, contacts, whatsappLink } from '../config';
+import { business, contacts, DELIVERY_AREA, deliveryMinText, whatsappLink } from '../config';
 ---
 
 <BaseLayout
@@ -20,9 +20,11 @@ import { business, contacts, whatsappLink } from '../config';
 
       <h2>Delivery</h2>
       <p>
-        We deliver by arrangement. The fee depends on the distance and is confirmed
-        with you on WhatsApp before you pay. Your order is prepared once your payment
-        shows in our bank account.
+        We deliver within {DELIVERY_AREA}, for orders of {deliveryMinText} and over. A
+        delivery fee applies and is confirmed with you on WhatsApp before you pay. For
+        smaller orders, please collect from our workshop in {business.address.suburb}, or
+        message us on WhatsApp and we will see what we can arrange. Your order is
+        prepared once your payment shows in our bank account.
       </p>
 
       <h2>Damaged on delivery</h2>

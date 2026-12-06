@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { business, contacts, whatsappLink } from '../config';
+import { business, contacts, DELIVERY_AREA, deliveryMinText, whatsappLink } from '../config';
 const a = business.address;
 ---
 
 <BaseLayout
   title="Terms of sale"
-  description="Terms of sale for Earthecho Designs: how orders, prices, payment and delivery work, and your rights."
+  description="Terms of sale for Earthecho Designs: how orders, prices, payment, collection and delivery work, and your rights."
 >
   <section class="section">
     <div class="container container-narrow prose">
@@ -36,7 +36,12 @@ const a = business.address;
       </p>
 
       <h2>Delivery, returns and refunds</h2>
-      <p>See our <a href="/delivery-and-returns">Delivery and returns</a> page.</p>
+      <p>
+        Collection from our workshop is free. Delivery is available within {DELIVERY_AREA}{' '}
+        for orders of {deliveryMinText} and over, with a delivery fee confirmed with you
+        on WhatsApp before you pay. See our{' '}
+        <a href="/delivery-and-returns">Delivery and returns</a> page.
+      </p>
 
       <h2>Handcrafted pieces</h2>
       <p>

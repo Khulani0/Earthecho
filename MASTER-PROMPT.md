@@ -60,10 +60,16 @@
   - Facebook: https://www.facebook.com/share/1JCQwU1tSC/
   - Instagram: https://www.instagram.com/earthechodesigns
   - Google Business Profile: https://share.google/m8AJS7MYNogJLj8gu
-- **Delivery (current):** (1) Collect from Soshanguve — free; (2) Delivery — fee
-  calculated by distance and confirmed on WhatsApp before payment. No delivery fee is
-  added to cart/checkout totals until a distance calculator exists. The old flat R150
-  and national options were removed.
+- **Delivery (current rule, owner decision 6 December 2026):** the business does not
+  deliver single small orders, because profit and time do not allow it. (1) Collect from
+  Soshanguve is free and always available. (2) Delivery is offered only within Pretoria,
+  only for orders of R1,500 and over, with a delivery fee confirmed on WhatsApp before
+  payment (never added to cart or checkout totals). Smaller orders collect, or ask on
+  WhatsApp what can be arranged. The single source is `DELIVERY_MIN_ORDER` and
+  `DELIVERY_AREA` in `src/config.ts`. The cart and checkout work out the order value from
+  the catalogue price of each product code, never from prices saved in the browser.
+- **Cancelled:** the planned distance-based delivery estimator (openrouteservice) will
+  not be built. Decision recorded 6 December 2026. Do not reintroduce it.
 - Prices in **ZAR, no VAT charged** (stated at checkout/footer).
 - **Payfast card payments:** wanted LATER, NOT now (clean serverless add-on later).
 
@@ -169,7 +175,7 @@ Checkout, Privacy, Terms + 22 products) **+ 404** (noindex) = 32 HTML files.
 - **Grid:** shared `.product-grid` = 2 cols mobile / 3 cols ≥720px, generous gaps.
 - **Trust facts (`trustBadges`):** *Designed by hand in Soshanguve, Pretoria · Over a
   decade of design experience · Concrete made for sun and rain · Drainage holes
-  included · Collect free or have it delivered · Pay by EFT, confirmed on WhatsApp*.
+  included · Collect free, or delivery in Pretoria on orders of R1,500 and over · Pay by EFT, confirmed on WhatsApp*.
 - **Copy rules:** say concrete, never cement; no em dashes in site copy.
 - **Critical CSS fix:** global `[hidden]{display:none !important}` in tokens.css —
   product cards use `display:flex`, which otherwise overrides the `hidden` attribute
@@ -261,7 +267,7 @@ indoor/outdoor, drainage holes).
    so categories/sizes stay accurate.
 4. **Cape Town → Pretoria** everywhere (exact address TBC).
 5. **"cement" → "concrete"** standardised across all copy.
-6. ~~Local delivery fee = R150~~ — replaced by distance-based delivery (see §1).
+6. ~~Local delivery fee = R150~~, then ~~distance-based delivery~~ (estimator cancelled): now delivery within Pretoria for orders of R1,500 and over only (see §1).
 7. **Bestsellers / featured flags:** SM3, SM6, SM8, Island Face (SM5). (The homepage
    Featured section was later removed, but flags remain for future use.)
 8. Nav label **"Shop" → "Range"** (route stays `/shop`; page heading "Our range").
@@ -302,8 +308,8 @@ indoor/outdoor, drainage holes).
 
 ## 9. CONFIG VALUES & ENV VARS
 
-- Public settings: **`src/config.ts`** (business, contacts, delivery incl. `localFee:
-  150`, `deliveryOptions`, socials incl. `instagramUrl`, `trustBadges`,
+- Public settings: **`src/config.ts`** (business, contacts, the delivery rule (`DELIVERY_MIN_ORDER`,
+  `DELIVERY_AREA`), `deliveryOptions`, socials incl. `instagramUrl`, `trustBadges`,
   `productCategories`, `whatsappLink()` helper).
 - Env vars (Cloudflare BUILD variables: Worker → Settings → Build → Variables and
   secrets; `.env.example` documents them). All PUBLIC_* are optional and OFF unless set:

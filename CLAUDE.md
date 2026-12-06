@@ -40,6 +40,12 @@ business and design brief; this file is the short, binding version.
   (the `payment` block): not in env vars, `.env.example`, docs or commit messages.
 - The site is static: any environment variable used in a page is **baked into public
   HTML at build time**, so never use env vars for anything that must stay private.
+- **Delivery rule (owner decision, 6 December 2026):** no delivery for small orders.
+  Delivery only within Pretoria and only for orders of R1,500 and over, fee confirmed on
+  WhatsApp before payment; everyone else collects. Single source: `DELIVERY_MIN_ORDER` and
+  `DELIVERY_AREA` in `src/config.ts`. Order value always comes from catalogue prices, never
+  saved browser prices. The distance-based delivery estimator (openrouteservice) is
+  **cancelled**: do not build it.
 - Business details (address, phones, delivery options, bank details) belong only in
   `src/config.ts`, never copied into other files.
 
