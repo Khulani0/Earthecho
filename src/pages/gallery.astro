@@ -5,12 +5,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { resolveProductImage } from '../lib/productImages';
 import { business, styledImageCaption, whatsappLink } from '../config';
 
+const products = await getCollection('products');
 const items = (await getCollection('gallery'))
   .sort((a, b) => a.data.order - b.data.order)
-  .map((entry) => ({
-    ...entry.data,
-    asset: resolveProductImage(entry.data.image),
-  }))
+  .map((entry) => {
+    const piece = entry.data.product
+      ? products.find((p) => p.data.code.toLowerCase() === entry.data.product!.trim().toLowerCase())
+      : undefined;
+    return {
+      ...entry.data,
+      asset: resolveProductImage(entry.data.image),
+      styled: entry.data.imageType === 'Styled image',
+      pieceName: piece?.data.name,
+      pieceHref: piece ? `/products/${piece.id}` : undefined,
+    };
+  })
   .filter((i) => i.asset);
 ---
 
@@ -34,25 +43,36 @@ const items = (await getCollection('gallery'))
       <div class="masonry">
         {
           items.map((item, i) => (
-            <button
-              class="masonry-item"
-              data-full={item.asset!.src}
-              data-caption={item.caption}
-              data-styled={item.imageType === 'Styled image' ? 'true' : undefined}
-              aria-label={`View picture ${i + 1} larger${item.imageType === 'Styled image' ? `, ${styledImageCaption}` : ''}`}
-            >
-              <Image
-                src={item.asset!}
-                alt={item.caption || `Earthecho garden photo ${i + 1}`}
-                widths={[400, 800]}
-                sizes="(max-width: 700px) 100vw, 380px"
-                loading={i < 2 ? 'eager' : 'lazy'}
-                fetchpriority={i === 0 ? 'high' : 'auto'}
-              />
-              {item.imageType === 'Styled image' && (
-                <span class="styled-label">{styledImageCaption}</span>
+            <div class="masonry-tile">
+              <button
+                class="masonry-item"
+                data-full={item.asset!.src}
+                data-caption={item.caption}
+                data-styled={item.styled ? 'true' : undefined}
+                data-href={item.pieceHref}
+                data-piece={item.pieceName}
+                aria-label={`View picture ${i + 1} larger${item.styled ? `, ${styledImageCaption}` : ''}`}
+              >
+                <Image
+                  src={item.asset!}
+                  alt={
+                    item.styled
+                      ? `${item.caption || `Earthecho garden picture ${i + 1}`} (styled image)`
+                      : item.caption || `Earthecho garden photo ${i + 1}`
+                  }
+                  widths={[400, 800]}
+                  sizes="(max-width: 540px) 100vw, (max-width: 900px) 50vw, 380px"
+                  loading={i < 2 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : 'auto'}
+                />
+                {item.styled && <span class="styled-label">{styledImageCaption}</span>}
+              </button>
+              {item.pieceHref && (
+                <a class="piece-link" href={item.pieceHref}>
+                  See the {item.pieceName}
+                </a>
               )}
-            </button>
+            </div>
           ))
         }
       </div>
@@ -73,6 +93,7 @@ const items = (await getCollection('gallery'))
     <figure class="lightbox-figure">
       <img id="lightbox-img" src="" alt="" />
       <figcaption id="lightbox-cap"></figcaption>
+      <a class="lightbox-link" id="lightbox-link" href="/shop" hidden></a>
     </figure>
   </div>
 </BaseLayout>
@@ -82,11 +103,17 @@ const items = (await getCollection('gallery'))
   const lbImg = document.getElementById('lightbox-img') as HTMLImageElement;
   const lbCap = document.getElementById('lightbox-cap')!;
   const closeBtn = document.getElementById('lightbox-close')!;
+  const lbLink = document.getElementById('lightbox-link') as HTMLAnchorElement;
 
   const STYLED = lb.dataset.styledCaption ?? '';
-  function open(full: string, caption: string, styled: boolean) {
+  function open(full: string, caption: string, styled: boolean, href = '', piece = '') {
     lbImg.src = full;
-    lbImg.alt = caption || 'Earthecho garden picture';
+    lbImg.alt = `${caption || 'Earthecho garden picture'}${styled ? ' (styled image)' : ''}`;
+    lbLink.hidden = !href;
+    if (href) {
+      lbLink.href = href;
+      lbLink.textContent = `See the ${piece}`;
+    }
     lbCap.textContent = [caption, styled ? STYLED : ''].filter(Boolean).join('. ');
     lb.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -99,7 +126,13 @@ const items = (await getCollection('gallery'))
 
   document.querySelectorAll<HTMLButtonElement>('.masonry-item').forEach((btn) => {
     btn.addEventListener('click', () =>
-      open(btn.dataset.full ?? '', btn.dataset.caption ?? '', btn.dataset.styled === 'true'),
+      open(
+        btn.dataset.full ?? '',
+        btn.dataset.caption ?? '',
+        btn.dataset.styled === 'true',
+        btn.dataset.href ?? '',
+        btn.dataset.piece ?? '',
+      ),
     );
   });
   closeBtn.addEventListener('click', close);
@@ -129,11 +162,15 @@ const items = (await getCollection('gallery'))
     column-count: 3;
     column-gap: var(--space-6);
   }
+  .masonry-tile {
+    break-inside: avoid;
+    margin: 0 0 var(--space-6);
+  }
   .masonry-item {
     display: block;
     width: 100%;
     padding: 0;
-    margin: 0 0 var(--space-6);
+    margin: 0;
     border: none;
     background: none;
     cursor: zoom-in;
@@ -147,6 +184,26 @@ const items = (await getCollection('gallery'))
     height: auto;
     display: block;
     transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .piece-link {
+    display: inline-block;
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-botanical);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .lightbox-link {
+    display: inline-block;
+    margin-top: var(--space-2);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .lightbox-link[hidden] {
+    display: none;
   }
   .styled-label {
     display: block;

@@ -10,17 +10,23 @@ const products = await getCollection('products');
 const styled = await styledFiles();
 
 /**
- * Lifestyle photo per category, only where a gallery photo really shows a
- * piece from that category (checked by eye):
- *   Planters        garden-5: Woven Basket Planter (SM17)
- *   Bowls & Trays   garden-4: Square and Rectangular Tray Planters (COK1, COK2)
- *   Garden Features garden-1: Bird Bath (SM6)
+ * Picture per category, only where it really shows a piece from that category
+ * (checked by eye):
+ *   Planters        sm3-garden: Butterfly Medium Planter (styled image)
+ *   Bowls & Trays   sm16-garden: Figure Relief Bowl (styled image)
+ *   Garden Features garden-1: Bird Bath (SM6, styled image)
  * Statement has no lifestyle photo yet, so it shows its best product photo
  * on a stone-coloured panel. Change a file name here when new photos arrive.
  */
 const lifestyle: Record<string, { file: string; alt: string }> = {
-  Planters: { file: 'garden-5.jpg', alt: 'Woven Basket Planter with a small conifer' },
-  'Bowls & Trays': { file: 'garden-4.jpg', alt: 'Two concrete tray planters, one planted with marigolds' },
+  Planters: {
+    file: 'sm3-garden.webp',
+    alt: 'Butterfly Medium Planter with pink hydrangeas and trailing ivy beside a stone wall (styled image)',
+  },
+  'Bowls & Trays': {
+    file: 'sm16-garden.webp',
+    alt: 'Figure Relief Bowl with a snake plant and ferns on a gravel path (styled image)',
+  },
   'Garden Features': { file: 'garden-1.jpg', alt: 'Concrete bird bath on a garden path' },
 };
 
