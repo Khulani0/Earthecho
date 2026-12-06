@@ -25,8 +25,7 @@ business and design brief; this file is the short, binding version.
   the public site.
 
 ## Before claiming something is done
-1. `npm run build` must pass (33 pages today: 31 visitor pages, the 404 page, and the
-   unlisted draft `/logo-preview`; it is 32 once that draft page is deleted).
+1. `npm run build` must pass (33 pages today: 32 visitor pages and the 404 page).
 2. **Verify in a real browser**, ideally served by `npx wrangler dev` so the real
    headers apply (open the built site and click through what you changed: look at
    it, don't only inspect the HTML). A past bug passed a DOM check

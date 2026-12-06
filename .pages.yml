@@ -60,6 +60,21 @@ content:
         type: string
         required: true
         description: "e.g. 40 × 50 cm"
+      - name: heightCm
+        label: Height (cm)
+        type: number
+        options: { min: 0 }
+        description: "Measured from the base to the top, in centimetres. Leave empty until measured."
+      - name: widestWidthCm
+        label: Widest width (cm)
+        type: number
+        options: { min: 0 }
+        description: "Across the widest point of the piece, in centimetres. Leave empty until measured."
+      - name: weightKg
+        label: Weight (kg)
+        type: number
+        options: { min: 0 }
+        description: "Weighed on a scale, in kilograms. Leave empty until weighed."
       - name: price
         label: Price (R)
         type: number
@@ -82,6 +97,11 @@ content:
         type: image
         options: { media: product-media, multiple: true, unique: true }
         description: "Optional extra views, shown as thumbnails on the product page."
+      - name: styledImages
+        label: Styled images (garden scenes, not photographs)
+        type: image
+        options: { media: product-media, multiple: true, unique: true }
+        description: "Optional. Garden scenes made from the real photo. The site labels each one 'Styled image of this piece in a garden setting'. A styled image must show the exact real piece, unchanged in shape, pattern and colour. Never call a styled image a real or customer garden."
       - name: inStock
         label: In stock
         type: boolean
@@ -106,7 +126,7 @@ content:
     filename: 'garden-{year}{month}{day}-{hour}{minute}{second}.md'
     view:
       primary: caption
-      fields: [caption, order]
+      fields: [caption, imageType, order]
       sort: [order]
       default:
         sort: order
@@ -121,6 +141,14 @@ content:
         label: Caption
         type: string
         description: "One short line saying what the photo shows, e.g. A round planter with pink petunias. Shown under the photo when it is opened large, and read aloud for blind visitors. Describe only what you can see."
+      - name: imageType
+        label: Image type
+        type: select
+        required: true
+        default: Photograph
+        options:
+          values: [Photograph, Styled image]
+        description: "Photograph = a real photo you or a customer took. Styled image = a garden scene made from a real product photo (for example with ChatGPT). Styled images are labelled on the site. A styled image must show the exact real piece, unchanged in shape, pattern and colour. Never call styled images real or customer gardens."
       - name: order
         label: Sort order
         type: number

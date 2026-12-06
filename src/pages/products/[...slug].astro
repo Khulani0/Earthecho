@@ -8,15 +8,15 @@ import ProductCard from '../../components/ProductCard.astro';
 import TrustBadges from '../../components/TrustBadges.astro';
 import { formatPrice, snippet } from '../../lib/format';
 import { galleryFilenames, resolveProductImage } from '../../lib/productImages';
-import { formatWeight, getSpecs, missingSpecs } from '../../lib/specs';
-import { business, productDeliveryNote, whatsappLink } from '../../config';
+import { formatCm, formatWeight, getSpecs, missingSpecs } from '../../lib/specs';
+import { business, productDeliveryNote, styledImageCaption, whatsappLink } from '../../config';
 
 export const getStaticPaths = (async () => {
   const products = await getCollection('products');
   const missing = missingSpecs(products);
   if (missing.length > 0) {
     console.info(
-      `[specs] ${missing.length} of ${products.length} pieces still lack size or weight details: ` +
+      `[specs] ${missing.length} of ${products.length} pieces still lack measured height, widest width or weight: ` +
         missing.map((m) => `${m.code} (${m.missing.join(' + ')})`).join(', '),
     );
   }
@@ -42,9 +42,11 @@ const others = all.filter(
   (p) => p.id !== product.id && p.data.category !== data.category,
 );
 const related = [...sameCategory, ...others].slice(0, 4);
-const specs = getSpecs(data.code, data.dimensions);
+const specs = getSpecs(data);
+const measured = specs.heightCm !== undefined || specs.widthCm !== undefined;
 
-const gallery = galleryFilenames(data.image, data.altImages);
+const gallery = galleryFilenames(data.image, [...data.altImages, ...data.styledImages]);
+const styledSet = new Set(data.styledImages);
 // Same address the layout prints in <link rel="canonical"> (with trailing slash).
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // Light 1200 x 630 share picture built by src/pages/og/[slug].jpg.ts.
@@ -174,6 +176,7 @@ const breadcrumbLd = {
             }
           </button>
         </div>
+        <p class="styled-note" id="styled-note" hidden>{styledImageCaption}</p>
         {
           gallery.length > 1 && (
             <div class="thumbs" role="group" aria-label="More views">
@@ -182,7 +185,8 @@ const breadcrumbLd = {
                   class:list={['thumb', { 'is-active': i === 0 }]}
                   data-index={i}
                   data-zoom={zoomSrcs[i]}
-                  aria-label={`View ${i + 1}`}
+                  data-styled={styledSet.has(file) ? 'true' : undefined}
+                  aria-label={`View ${i + 1}${styledSet.has(file) ? ', styled image' : ''}`}
                 >
                   <ProductImage
                     filename={file}
@@ -202,27 +206,41 @@ const breadcrumbLd = {
         <span class="detail-cat">{data.category}</span>
         <h1>{data.name}</h1>
         <p class="price">{formatPrice(data.price)}</p>
-        <p class="delivery-note">{productDeliveryNote}</p>
+        <p class="delivery-note">
+          {productDeliveryNote} <a href="/delivery-and-returns">Delivery and returns</a>
+        </p>
         <p class="desc">{data.description}</p>
         {
-          specs.size && (
+          (specs.size || measured || specs.weightKg !== undefined) && (
             <section class="specs" aria-labelledby="specs-title">
               <h2 id="specs-title" class="specs-title">
                 {specs.weightKg !== undefined ? 'Size and weight' : 'Size'}
               </h2>
               <dl class="specs-list">
-                <div>
-                  <dt>Overall size</dt>
-                  <dd>{specs.size}</dd>
-                </div>
-                {
-                  specs.weightKg !== undefined && (
-                    <div>
-                      <dt>Weight</dt>
-                      <dd>{formatWeight(specs.weightKg)}</dd>
-                    </div>
-                  )
-                }
+                {specs.heightCm !== undefined && (
+                  <div>
+                    <dt>Height</dt>
+                    <dd>{formatCm(specs.heightCm)}</dd>
+                  </div>
+                )}
+                {specs.widthCm !== undefined && (
+                  <div>
+                    <dt>Widest width</dt>
+                    <dd>{formatCm(specs.widthCm)}</dd>
+                  </div>
+                )}
+                {!measured && specs.size && (
+                  <div>
+                    <dt>Overall size</dt>
+                    <dd>{specs.size}</dd>
+                  </div>
+                )}
+                {specs.weightKg !== undefined && (
+                  <div>
+                    <dt>Weight</dt>
+                    <dd>{formatWeight(specs.weightKg)}</dd>
+                  </div>
+                )}
               </dl>
             </section>
           )
@@ -343,6 +361,8 @@ const breadcrumbLd = {
       clone.removeAttribute('sizes');
       stage.replaceChildren(clone);
       main.dataset.zoom = thumb.dataset.zoom ?? '';
+      const note = document.getElementById('styled-note');
+      if (note) note.hidden = thumb.dataset.styled !== 'true';
     });
   });
 
@@ -481,6 +501,14 @@ const breadcrumbLd = {
     border-radius: 999px;
     pointer-events: none;
   }
+  .styled-note {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+  .styled-note[hidden] {
+    display: none;
+  }
   .thumbs {
     display: flex;
     gap: var(--space-3);
@@ -564,6 +592,11 @@ const breadcrumbLd = {
     font-weight: 700;
     color: var(--color-botanical);
     margin: 0 0 var(--space-4);
+  }
+  .delivery-note a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
   }
   .delivery-note {
     font-size: var(--text-sm);

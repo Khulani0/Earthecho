@@ -133,11 +133,10 @@ export const announcement = {
 };
 
 /**
- * SIZE AND WEIGHT per piece, keyed by product code (UPPER CASE).
- * The size normally comes from the product's own "Dimensions" field in Pages CMS.
- * Use this list to (a) add a measured WEIGHT and (b) override a size if needed.
- * Only fill in what has really been measured: nothing is shown for a piece
- * until you do. Example:
+ * SIZE AND WEIGHT per piece. Normally you enter Height, Widest width and Weight
+ * on each product in Pages CMS. This list is an optional override, keyed by
+ * product code (UPPER CASE), for a weight or size you want to set here instead.
+ * Only fill in what has really been measured. Example:
  *   SM5: { weightKg: 18 },
  *   SM6: { weightKg: 25, size: '40 x 78 cm' },
  */
@@ -145,6 +144,9 @@ export const productSpecs: Record<string, { weightKg?: number; size?: string }> 
 
 /** One plain sentence shown under the price on every product page. */
 export const productDeliveryNote = `Collect free from ${delivery.collectionSuburb}, or have it delivered. We confirm the delivery fee with you on WhatsApp before you pay.`;
+
+/** Shown under any picture the owner marks as a styled image (not a photograph). */
+export const styledImageCaption = 'Styled image of this piece in a garden setting';
 
 /** Plain text payment line (footer). */
 export const paymentLine = 'Pay by EFT, confirmed on WhatsApp.';

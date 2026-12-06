@@ -19,10 +19,16 @@ const products = defineCollection({
     name: z.string(),
     category: z.enum(productCategories),
     dimensions: z.string(),
+    // Measured numbers (optional). Shown on the product page once entered.
+    heightCm: z.number().positive().optional(),
+    widestWidthCm: z.number().positive().optional(),
+    weightKg: z.number().positive().optional(),
     price: z.number(),
     description: z.string(),
     image: z.string(),
     altImages: z.array(z.string()).default([]),
+    // Garden scenes made from the real photo. Always labelled as styled images.
+    styledImages: z.array(z.string()).default([]),
     inStock: z.boolean().default(true),
     featured: z.boolean().default(false),
     order: z.number().default(0),
@@ -38,6 +44,8 @@ const gallery = defineCollection({
   schema: z.object({
     image: z.string(),
     caption: z.string().default(''),
+    // 'Styled image' pictures are labelled as such wherever they appear.
+    imageType: z.enum(['Photograph', 'Styled image']).default('Photograph'),
     order: z.number().default(0),
   }),
 });

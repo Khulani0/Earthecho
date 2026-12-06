@@ -80,12 +80,32 @@ In `src/config.ts`, find `announcement`, change `enabled` to `true` and write th
 message (and, if you want a link, the link words and address). Set it back to `false`
 to hide it again. It is off today.
 
-### Size and weight on product pages
-Each product page shows its size from the **Dimensions** field. Weight is shown only
-when it is recorded in `productSpecs` in `src/config.ts` (for example
-`SM5: { weightKg: 18 }`). If a size or weight is missing, that line simply does not
-appear. When the site is built it prints which pieces still lack a weight. Today no
-piece has a weight yet. Weigh each piece once and send the numbers.
+### Height, width and weight on product pages
+Open a product in Pages CMS. Fill in **Height (cm)**, **Widest width (cm)** and
+**Weight (kg)** and **Save**. The product page then shows them under the price. Anything
+you leave empty is simply not shown, so nothing is guessed. The old **Dimensions** text
+is still shown until you enter a height or width.
+
+To collect the numbers, open **earthecho-measure-sheet.csv** (on the Desktop copy we made
+for you) in Excel or Google Sheets. It lists all 22 pieces. For each piece:
+1. **Height cm**: measure from the base to the top.
+2. **Widest width cm**: measure across the widest point.
+3. **Weight kg**: weigh it on a scale (stand on a bathroom scale with it, then without).
+Type the numbers in the blank columns, then copy them into each product in Pages CMS.
+When the site is built it prints which pieces still lack numbers.
+
+### Delivery and returns page
+The wording lives in `src/pages/delivery-and-returns.astro`. It is linked from the footer,
+the product pages and the checkout. Opening hours, the phone number and the email come from
+`src/config.ts`, so they stay the same everywhere.
+
+### Styled images (garden scenes made from a real photo)
+In **Gallery**, every picture has an **Image type**: **Photograph** or **Styled image**.
+Choose **Styled image** for any garden scene made with ChatGPT or similar. The site then
+shows "Styled image of this piece in a garden setting" under it. On a product, put such
+pictures in **Styled images (garden scenes, not photographs)** instead of **More photos**.
+Rules: a styled image must show the exact real piece, unchanged in shape, pattern and
+colour. Never call a styled image real or a customer's garden.
 
 ### Things to know
 - Photos are resized and optimised automatically. Upload the best quality you have.

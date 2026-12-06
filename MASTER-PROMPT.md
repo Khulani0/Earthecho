@@ -85,7 +85,7 @@
 ### Commands
 ```
 npm install
-npm run build      # must pass; 33 pages (31 visitor pages + 404 + unlisted draft /logo-preview; 32 once it is removed)
+npm run build      # must pass; 33 pages (32 visitor pages + 404)
 npm run preview    # build + wrangler dev (real Cloudflare headers) on :8787
 ```
 
@@ -103,7 +103,7 @@ wrangler.jsonc          # Cloudflare Workers static-assets config
 README.md               # dev overview
 HANDOVER.md             # plain-language owner guide (CMS, domain, SEO, security)
 public/
-  favicon.svg
+  favicon.svg, favicon.ico, favicon-16/32.png, apple-touch-icon.png, icon-512.png (Echo logo icons)
   _headers              # security + caching headers (Cloudflare format)
   (robots.txt is generated at build from src/config.ts)
   og-default.jpg        # branded 1200×630 share image (generated)
