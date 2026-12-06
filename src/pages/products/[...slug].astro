@@ -53,7 +53,7 @@ const photoUrls = (
   )
 ).filter((u): u is string => Boolean(u));
 
-const waMessage = `Hi Earthecho, I'd like to order:\n• ${data.name} (${data.code}) — ${formatPrice(
+const waMessage = `Hi Earthecho, I'd like to order:\n• ${data.name} (${data.code}), ${formatPrice(
   data.price,
 )}\nDimensions: ${data.dimensions}`;
 
@@ -127,7 +127,7 @@ const breadcrumbLd = {
         <div class="gallery-main" id="gallery-main">
           <ProductImage
             filename={gallery[0]}
-            alt={`${data.name} — handcrafted concrete ${data.category.toLowerCase()} by Earthecho Designs`}
+            alt={`${data.name}, handcrafted concrete ${data.category.toLowerCase()} by Earthecho Designs`}
             width={800}
             sizes="(max-width: 900px) 100vw, 560px"
             loading="eager"
@@ -170,7 +170,7 @@ const breadcrumbLd = {
         {
           !data.inStock && (
             <p class="oos-note">
-              This piece is currently sold out — message us to enquire about the
+              This piece is currently sold out. Message us to enquire about the
               next batch.
             </p>
           )
@@ -330,7 +330,7 @@ const breadcrumbLd = {
     font-size: var(--text-xs);
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: var(--accent);
+    color: var(--color-terracotta-deep);
     font-weight: 600;
   }
   .details h1 {
@@ -358,7 +358,7 @@ const breadcrumbLd = {
     border-radius: var(--radius-sm);
   }
   .oos-note {
-    color: var(--accent);
+    color: var(--color-terracotta-deep);
     font-weight: 500;
   }
   .qty-row {
@@ -385,7 +385,7 @@ const breadcrumbLd = {
     cursor: not-allowed;
   }
   .add-to-cart.added {
-    background: var(--accent);
+    background: var(--color-terracotta-deep);
   }
   .badges-wrap {
     margin-top: var(--space-8);
@@ -421,7 +421,7 @@ const breadcrumbLd = {
   .related-all {
     font-weight: 600;
     font-size: var(--text-sm);
-    color: var(--accent);
+    color: var(--color-terracotta-deep);
     white-space: nowrap;
   }
 </style>

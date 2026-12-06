@@ -12,7 +12,7 @@ const formAction = formspreeId ? `https://formspree.io/f/${formspreeId}` : '';
 
 <BaseLayout
   title="Contact"
-  description="Get in touch with Earthecho Designs in Soshanguve, Pretoria — WhatsApp, call, email or send an enquiry."
+  description="Get in touch with Earthecho Designs in Soshanguve, Pretoria: WhatsApp, call, email or send an enquiry."
 >
   <LocalBusinessSchema slot="head" />
 
@@ -30,11 +30,11 @@ const formAction = formspreeId ? `https://formspree.io/f/${formspreeId}` : '';
         <ul class="contact-list">
           <li>
             <span class="label">Marketing &amp; orders (WhatsApp)</span>
-            <a href={whatsappLink()}>{contacts.ordersName} — {contacts.ordersPhoneDisplay}</a>
+            <a href={whatsappLink()}>{contacts.ordersName}, {contacts.ordersPhoneDisplay}</a>
           </li>
           <li>
             <span class="label">Production</span>
-            <a href={`tel:+${contacts.productionNumber}`}>{contacts.productionName} — {contacts.productionPhoneDisplay}</a>
+            <a href={`tel:+${contacts.productionNumber}`}>{contacts.productionName}, {contacts.productionPhoneDisplay}</a>
           </li>
           <li>
             <span class="label">Email</span>
@@ -95,7 +95,7 @@ const formAction = formspreeId ? `https://formspree.io/f/${formspreeId}` : '';
           ) : (
             <div class="form-fallback">
               <p>
-                The quickest way to reach us is WhatsApp or email — tap below and
+                The quickest way to reach us is WhatsApp or email. Tap below and
                 tell us what you're after.
               </p>
               <a class="btn btn-primary btn-block" href={whatsappLink('Hi Earthecho, I have an enquiry:')}>

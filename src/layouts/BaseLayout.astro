@@ -59,6 +59,8 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Page-specific top-priority downloads (e.g. the home hero photo) go first. -->
+    <slot name="preload" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -96,23 +98,29 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <!-- Google Fonts: Fraunces (serif headings) + Inter (sans body), preloaded -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap"
-    />
+    <!-- Fonts are self-hosted (see tokens.css). Preload the two used above the fold. -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/fraunces-latin.woff2" crossorigin />
 
     <slot name="head" />
+
+    <!-- Scroll-reveal switch. Sections only start hidden when this browser can
+         show them again; if the reveal script has not run within 3 seconds,
+         everything is shown anyway. Off for reduced-motion visitors. -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        if (!('IntersectionObserver' in window)) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        d.classList.add('js-reveal');
+        setTimeout(function () {
+          if (!window.__revealReady) d.classList.remove('js-reveal');
+        }, 3000);
+      })();
+    </script>
   </head>
   <body>
-    <a href="#main" class="visually-hidden">Skip to content</a>
+    <a href="#main" class="visually-hidden skip-link">Skip to content</a>
     <Header />
     <main id="main">
       <slot />
@@ -120,6 +128,27 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as
     <Footer />
     <WhatsAppFab />
     <CookieNotice />
+    <script>
+      // Fade sections up as they scroll into view (see .reveal in tokens.css).
+      const items = document.querySelectorAll<HTMLElement>('.reveal');
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      items.forEach((el) => io.observe(el));
+      (window as unknown as { __revealReady: boolean }).__revealReady = true;
+      // Printing or saving as PDF shows everything.
+      addEventListener('beforeprint', () =>
+        items.forEach((el) => el.classList.add('is-visible')),
+      );
+    </script>
     {
       cfAnalyticsToken && (
         <script

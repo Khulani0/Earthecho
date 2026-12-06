@@ -3,6 +3,31 @@
    Botanical, handcrafted, calm, premium-but-approachable.
    ============================================================ */
 
+/* --- Fonts, served from this site (public/fonts) ---
+   Fraunces and Inter, both under the free SIL Open Font License, Latin
+   characters only. Self-hosted so pages never wait on Google's servers. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/fraunces-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/fraunces-italic-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+}
+
 :root {
   /* --- Palette --- */
   --color-botanical: #2e4a3d; /* primary — headers, buttons */
@@ -12,6 +37,7 @@
   --color-paper: #f7f5f0; /* page background */
   --color-charcoal: #23241f; /* body text */
   --color-terracotta: #c06b3e; /* single accent — sparingly */
+  --color-terracotta-deep: #a3532b; /* terracotta behind white text (5.5:1 contrast) */
   --color-white: #ffffff;
 
   /* --- Semantic --- */
@@ -181,7 +207,7 @@ img {
   color: var(--color-white);
 }
 .btn-accent {
-  background: var(--accent);
+  background: var(--color-terracotta-deep);
   color: var(--color-white);
 }
 .btn-accent:hover {
@@ -204,7 +230,7 @@ img {
   letter-spacing: 0.14em;
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--accent);
+  color: var(--color-terracotta-deep);
 }
 
 .visually-hidden {
@@ -222,4 +248,96 @@ img {
 /* Postal addresses use <address>; browsers italicise it by default. */
 address {
   font-style: normal;
+}
+
+/* --- Keyboard focus: always visible, never on mouse click --- */
+:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-white);
+}
+
+/* "Skip to content" link: hidden until a keyboard user tabs to it. */
+.skip-link:focus-visible {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 200;
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip: auto;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-white);
+  color: var(--color-botanical);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+
+/* Buttons for dark photo backgrounds */
+.btn-light {
+  background: var(--color-white);
+  color: var(--color-botanical);
+}
+.btn-light:hover {
+  background: var(--color-stone-light);
+  color: var(--color-botanical-dark);
+}
+.btn-ghost-light {
+  background: transparent;
+  color: var(--color-white);
+  border-color: color-mix(in srgb, var(--color-white) 70%, transparent);
+}
+.btn-ghost-light:hover {
+  background: var(--color-white);
+  color: var(--color-botanical);
+}
+
+/* Section headings used across the home page */
+.section-head {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto var(--space-12);
+}
+.section-head p:last-child {
+  color: var(--text-muted);
+  margin-bottom: 0;
+}
+
+/* --- Gentle motion ---------------------------------------------------
+   Sections marked .reveal fade up 16px as they scroll into view. The page
+   only hides them once JavaScript has confirmed it can show them again
+   (class "js-reveal" on <html>), so content can never get stuck invisible. */
+.js-reveal .reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+}
+.js-reveal .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Visitors who ask their device for less motion get none at all. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js-reveal .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

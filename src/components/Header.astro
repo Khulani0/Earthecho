@@ -14,7 +14,7 @@ const path = Astro.url.pathname;
 
 <header class="site-header">
   <div class="container header-inner">
-    <a href="/" class="brand" aria-label={`${business.name} — home`}>
+    <a href="/" class="brand" aria-label={`${business.name}, home`}>
       <span class="brand-mark" aria-hidden="true">◈</span>
       <span class="brand-name">Earthecho Designs</span>
     </a>
@@ -74,6 +74,12 @@ const path = Astro.url.pathname;
   }
   refresh();
   onCartChange(refresh);
+
+  // Soft shadow under the header once the page is scrolled.
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 </script>
 
 <style>
@@ -84,6 +90,10 @@ const path = Astro.url.pathname;
     background: color-mix(in srgb, #ffffff 88%, transparent);
     backdrop-filter: saturate(150%) blur(10px);
     border-bottom: 1px solid var(--border-soft);
+    transition: box-shadow 0.3s ease;
+  }
+  .site-header.is-scrolled {
+    box-shadow: 0 6px 24px rgba(35, 36, 31, 0.08);
   }
   .header-inner {
     height: var(--header-height);
@@ -135,7 +145,7 @@ const path = Astro.url.pathname;
     height: 18px;
     padding: 0 5px;
     border-radius: 999px;
-    background: var(--accent);
+    background: var(--color-terracotta-deep);
     color: var(--color-white);
     font-size: 0.68rem;
     font-weight: 700;

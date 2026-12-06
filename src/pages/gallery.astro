@@ -45,7 +45,8 @@ const items = (await getCollection('gallery'))
                 alt={item.caption || `Earthecho garden photo ${i + 1}`}
                 widths={[400, 800]}
                 sizes="(max-width: 700px) 100vw, 380px"
-                loading={i < 4 ? 'eager' : 'lazy'}
+                loading={i < 2 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'auto'}
               />
             </button>
           ))
@@ -142,8 +143,10 @@ const items = (await getCollection('gallery'))
     display: block;
     transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  .masonry-item:hover :global(img) {
-    transform: scale(1.04);
+  @media (prefers-reduced-motion: no-preference) {
+    .masonry-item:hover :global(img) {
+      transform: scale(1.04);
+    }
   }
   @media (max-width: 900px) {
     .masonry {
