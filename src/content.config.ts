@@ -46,6 +46,9 @@ const gallery = defineCollection({
     caption: z.string().default(''),
     // 'Styled image' pictures are labelled as such wherever they appear.
     imageType: z.enum(['Photograph', 'Styled image']).default('Photograph'),
+    // Optional: the code of the piece the picture shows (for example SM1). The
+    // gallery then links the picture to that piece's page.
+    product: z.string().optional(),
     order: z.number().default(0),
   }),
 });

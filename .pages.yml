@@ -100,7 +100,7 @@ content:
       - name: styledImages
         label: Styled images (garden scenes, not photographs)
         type: image
-        options: { media: product-media, multiple: true, unique: true }
+        options: { media: gallery-media, multiple: true, unique: true }
         description: "Optional. Garden scenes made from the real photo. The site labels each one 'Styled image of this piece in a garden setting'. A styled image must show the exact real piece, unchanged in shape, pattern and colour. Never call a styled image a real or customer garden."
       - name: inStock
         label: In stock
@@ -149,6 +149,10 @@ content:
         options:
           values: [Photograph, Styled image]
         description: "Photograph = a real photo you or a customer took. Styled image = a garden scene made from a real product photo (for example with ChatGPT). Styled images are labelled on the site. A styled image must show the exact real piece, unchanged in shape, pattern and colour. Never call styled images real or customer gardens."
+      - name: product
+        label: Product code (optional)
+        type: string
+        description: "The code of the piece the picture shows, e.g. SM1. The gallery then links the picture to that piece's page. Leave empty if it shows no single piece."
       - name: order
         label: Sort order
         type: number

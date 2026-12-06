@@ -1,11 +1,12 @@
 ---
 import { getCollection, render } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
-import { getImage } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductImage from '../../components/ProductImage.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import TrustBadges from '../../components/TrustBadges.astro';
+import StyledTag from '../../components/StyledTag.astro';
 import { formatPrice, snippet } from '../../lib/format';
 import { galleryFilenames, resolveProductImage } from '../../lib/productImages';
 import { formatCm, formatWeight, getSpecs, missingSpecs } from '../../lib/specs';
@@ -47,15 +48,23 @@ const measured = specs.heightCm !== undefined || specs.widthCm !== undefined;
 
 const gallery = galleryFilenames(data.image, [...data.altImages, ...data.styledImages]);
 const styledSet = new Set(data.styledImages);
+// Honest descriptions of the styled pictures come from their gallery entries.
+const galleryEntries = await getCollection('gallery');
+const captionFor = (file: string) =>
+  galleryEntries.find(
+    (g) => g.data.image.split(/[\\/]/).pop()!.toLowerCase() === file.split(/[\\/]/).pop()!.toLowerCase(),
+  )?.data.caption;
 // Same address the layout prints in <link rel="canonical"> (with trailing slash).
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // Light 1200 x 630 share picture built by src/pages/og/[slug].jpg.ts.
 const ogImage = `/og/${product.id}.jpg`;
 
 // Absolute addresses of the optimised product photos, for search engines.
+// Styled images are left out: search engines get the real photographs only.
 const photoUrls = (
   await Promise.all(
     gallery.map(async (file) => {
+      if (styledSet.has(file)) return undefined;
       const asset = resolveProductImage(file);
       if (!asset) return undefined;
       const img = await getImage({ src: asset, width: 1200, format: 'webp' });
@@ -69,9 +78,30 @@ const zoomSrcs = await Promise.all(
   gallery.map(async (file) => {
     const asset = resolveProductImage(file);
     if (!asset) return '';
-    return (await getImage({ src: asset, width: 1400, format: 'webp' })).src;
+    return (await getImage({ src: asset, width: Math.min(1400, asset.width), format: 'webp' })).src;
   }),
 );
+
+// One entry per picture: the real photo first, then the styled images.
+const realAlt = `${data.name}, handcrafted concrete ${data.category.toLowerCase()} by Earthecho Designs`;
+const slides = gallery.map((file, i) => {
+  const styled = styledSet.has(file);
+  const asset = resolveProductImage(file);
+  const caption = styled ? captionFor(file) : undefined;
+  return {
+    file,
+    styled,
+    asset,
+    zoom: zoomSrcs[i],
+    alt: styled
+      ? `${caption ?? `${data.name} in a garden setting`} (styled image)`
+      : i === 0
+        ? realAlt
+        : `${data.name} view ${i + 1}`,
+    // The frame takes the picture's own shape, so nothing is cropped or stretched.
+    ratio: styled && asset ? `${asset.width} / ${asset.height}` : '4 / 5',
+  };
+});
 
 const waMessage = `Hi Earthecho, I'd like to order:\n• ${data.name} (${data.code}), ${formatPrice(
   data.price,
@@ -155,13 +185,37 @@ const breadcrumbLd = {
             disabled={!zoomSrcs[0]}
           >
             <span class="zoom-stage" id="zoom-stage">
-              <ProductImage
-                filename={gallery[0]}
-                alt={`${data.name}, handcrafted concrete ${data.category.toLowerCase()} by Earthecho Designs`}
-                width={800}
-                sizes="(max-width: 900px) 100vw, 560px"
-                loading="eager"
-              />
+              {
+                slides.map((s, i) => (
+                  <span
+                    class:list={['slide', { 'is-styled': s.styled }]}
+                    data-index={i}
+                    data-ratio={s.ratio}
+                    data-zoom={s.zoom}
+                    data-styled={s.styled ? 'true' : undefined}
+                    data-alt={s.alt}
+                    hidden={i > 0}
+                  >
+                    {s.styled && s.asset ? (
+                      <Image
+                        src={s.asset}
+                        alt={s.alt}
+                        widths={[480, 800, 1200]}
+                        sizes="(max-width: 900px) 100vw, 560px"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <ProductImage
+                        filename={s.file}
+                        alt={s.alt}
+                        width={800}
+                        sizes="(max-width: 900px) 100vw, 560px"
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                      />
+                    )}
+                  </span>
+                ))
+              }
             </span>
             {
               zoomSrcs[0] && (
@@ -175,30 +229,31 @@ const breadcrumbLd = {
               )
             }
           </button>
+          <div id="styled-tag" hidden><StyledTag corner="top-right" /></div>
         </div>
         <p class="styled-note" id="styled-note" hidden>{styledImageCaption}</p>
         {
-          gallery.length > 1 && (
-            <div class="thumbs" role="group" aria-label="More views">
-              {gallery.map((file, i) => (
+          slides.length > 1 && (
+            <div class="thumbs" id="thumbs" role="group" aria-label="More views of this piece">
+              {slides.map((s, i) => (
                 <button
-                  class:list={['thumb', { 'is-active': i === 0 }]}
+                  type="button"
+                  class:list={['thumb', { 'is-active': i === 0, 'is-styled': s.styled }]}
                   data-index={i}
-                  data-zoom={zoomSrcs[i]}
-                  data-styled={styledSet.has(file) ? 'true' : undefined}
-                  aria-label={`View ${i + 1}${styledSet.has(file) ? ', styled image' : ''}`}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                  aria-label={
+                    s.styled
+                      ? `Picture ${i + 1} of ${slides.length}: ${styledImageCaption}`
+                      : `Picture ${i + 1} of ${slides.length}: the real photo of the piece`
+                  }
                 >
-                  <ProductImage
-                    filename={file}
-                    alt={`${data.name} view ${i + 1}`}
-                    width={160}
-                    sizes="80px"
-                  />
+                  <ProductImage filename={s.file} alt="" width={160} sizes="80px" />
                 </button>
               ))}
             </div>
           )
         }
+        <p class="visually-hidden" id="slide-status" role="status" aria-live="polite"></p>
       </div>
 
       <!-- Details -->
@@ -315,6 +370,7 @@ const breadcrumbLd = {
   <div class="zoom-view" id="zoom-view" role="dialog" aria-modal="true" aria-label="Zoomed photo" hidden>
     <button type="button" class="zoom-close" id="zoom-close" aria-label="Close zoomed photo">×</button>
     <div class="zoom-frame"><img id="zoom-img" src="" alt={data.name} /></div>
+    <p class="zoom-note" id="zoom-note" hidden>{styledImageCaption}</p>
   </div>
 </BaseLayout>
 
@@ -344,27 +400,94 @@ const breadcrumbLd = {
     }, 1600);
   });
 
-  // Gallery thumbnail switching (clones the chosen thumb image into the main stage).
+  // Picture switcher: the thumbnails, the arrow keys and a swipe on the picture.
+  // Every picture is already on the page (only one is shown), so switching
+  // never swaps a small thumbnail into the big frame.
   const main = document.getElementById('gallery-main');
   const stage = document.getElementById('zoom-stage');
-  const thumbs = document.querySelectorAll<HTMLButtonElement>('.thumb');
-  thumbs.forEach((thumb) => {
-    thumb.addEventListener('click', () => {
-      const img = thumb.querySelector('img, .photo-pending');
-      if (!img || !stage || !main) return;
-      thumbs.forEach((t) => t.classList.remove('is-active'));
-      thumb.classList.add('is-active');
-      const clone = img.cloneNode(true) as HTMLElement;
-      clone.removeAttribute('width');
-      clone.removeAttribute('height');
-      clone.removeAttribute('srcset');
-      clone.removeAttribute('sizes');
-      stage.replaceChildren(clone);
-      main.dataset.zoom = thumb.dataset.zoom ?? '';
-      const note = document.getElementById('styled-note');
-      if (note) note.hidden = thumb.dataset.styled !== 'true';
+  const slides = Array.from(document.querySelectorAll<HTMLElement>('.slide'));
+  const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb'));
+  const styledNote = document.getElementById('styled-note');
+  const styledTag = document.getElementById('styled-tag');
+  const zoomOpen = document.getElementById('zoom-open');
+  const status = document.getElementById('slide-status');
+  const productName = addBtn?.dataset.name ?? '';
+  let current = 0;
+
+  function show(index: number, announceIt = true) {
+    if (!main || slides.length < 2) return;
+    current = (index + slides.length) % slides.length;
+    const slide = slides[current];
+    const styled = slide.dataset.styled === 'true';
+    slides.forEach((s, i) => (s.hidden = i !== current));
+    thumbs.forEach((t, i) => {
+      t.classList.toggle('is-active', i === current);
+      t.setAttribute('aria-pressed', String(i === current));
     });
+    main.style.setProperty('--ar', slide.dataset.ratio ?? '4 / 5');
+    main.dataset.zoom = slide.dataset.zoom ?? '';
+    main.classList.toggle('is-styled', styled);
+    if (styledNote) styledNote.hidden = !styled;
+    if (styledTag) styledTag.hidden = !styled;
+    zoomOpen?.setAttribute(
+      'aria-label',
+      styled ? `Zoom in on the styled image of ${productName}` : `Zoom in on the photo of ${productName}`,
+    );
+    if (announceIt && status) {
+      status.textContent = `Picture ${current + 1} of ${slides.length}${styled ? ', styled image' : ', real photo'}`;
+    }
+  }
+
+  thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => show(i)));
+
+  // Arrow keys (and Home and End) on the thumbnails or the big picture.
+  const galleryBox = document.querySelector('.gallery');
+  galleryBox?.addEventListener('keydown', (e) => {
+    const ev = e as KeyboardEvent;
+    if (slides.length < 2) return;
+    const onThumb = (ev.target as Element).closest('.thumb');
+    const onPicture = (ev.target as Element).closest('#zoom-open');
+    if (!onThumb && !onPicture) return;
+    let next: number | null = null;
+    if (ev.key === 'ArrowRight') next = current + 1;
+    else if (ev.key === 'ArrowLeft') next = current - 1;
+    else if (ev.key === 'Home') next = 0;
+    else if (ev.key === 'End') next = slides.length - 1;
+    if (next === null) return;
+    ev.preventDefault();
+    show(next);
+    if (onThumb) thumbs[current]?.focus();
   });
+
+  // Swipe left or right on the picture (touch and pen). A swipe does not open the zoom.
+  let swipeX = 0;
+  let swipeY = 0;
+  let swiped = false;
+  stage?.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    swipeX = e.clientX;
+    swipeY = e.clientY;
+    swiped = false;
+  });
+  stage?.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'mouse' || slides.length < 2) return;
+    const dx = e.clientX - swipeX;
+    const dy = e.clientY - swipeY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      swiped = true;
+      show(current + (dx < 0 ? 1 : -1));
+    }
+  });
+  zoomOpen?.addEventListener(
+    'click',
+    (e) => {
+      if (swiped) {
+        e.stopImmediatePropagation();
+        swiped = false;
+      }
+    },
+    true,
+  );
 
   // Zoom: with a mouse the photo magnifies under the pointer; a click or tap
   // opens a larger view. Esc, the close button or a click outside closes it.
@@ -372,6 +495,7 @@ const breadcrumbLd = {
   const view = document.getElementById('zoom-view');
   const viewImg = document.getElementById('zoom-img') as HTMLImageElement | null;
   const closeBtn = document.getElementById('zoom-close');
+  const zoomNote = document.getElementById('zoom-note');
 
   stage?.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -383,7 +507,12 @@ const breadcrumbLd = {
   function openZoom() {
     const src = main?.dataset.zoom;
     if (!view || !viewImg || !src) return;
+    const slide = slides[current];
     viewImg.src = src;
+    viewImg.alt = slide?.dataset.alt ?? productName;
+    const styled = slide?.dataset.styled === 'true';
+    viewImg.classList.toggle('is-styled', styled);
+    if (zoomNote) zoomNote.hidden = !styled;
     view.hidden = false;
     document.body.style.overflow = 'hidden';
     closeBtn?.focus();
@@ -424,6 +553,11 @@ const breadcrumbLd = {
   .crumbs span {
     margin-inline: 0.25rem;
   }
+  /* Underlined so the links are told apart from the plain text without relying on colour. */
+  .crumbs a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   .product-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -436,8 +570,18 @@ const breadcrumbLd = {
     background: color-mix(in srgb, var(--color-stone) 24%, var(--color-white));
     border-radius: var(--radius);
     overflow: hidden;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: var(--ar, 4 / 5);
     isolation: isolate;
+    /* Lets a sideways swipe change the picture while up and down still scrolls the page. */
+    touch-action: pan-y;
+  }
+  .slide {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .slide[hidden] {
+    display: none;
   }
   .zoom-btn {
     position: absolute;
@@ -469,6 +613,13 @@ const breadcrumbLd = {
     mix-blend-mode: multiply;
     transform-origin: var(--zx, 50%) var(--zy, 50%);
     transition: transform 0.25s ease;
+  }
+  /* A styled image fills a frame of its own shape: shown whole, never cropped or stretched. */
+  .slide.is-styled :global(img) {
+    object-fit: cover;
+    object-position: center;
+    padding: 0;
+    mix-blend-mode: normal;
   }
   .gallery-main :global(.photo-pending) {
     border: none;
@@ -535,6 +686,18 @@ const breadcrumbLd = {
     padding: 6%;
     mix-blend-mode: multiply;
   }
+  /* A small fixed frame: the styled picture fills it, centred. */
+  .thumb.is-styled :global(img) {
+    object-fit: cover;
+    object-position: center;
+    padding: 0;
+    mix-blend-mode: normal;
+  }
+  .thumb:focus-visible,
+  .zoom-btn:focus-visible {
+    outline: 3px solid var(--color-botanical);
+    outline-offset: 2px;
+  }
 
   /* Zoom view */
   .zoom-view {
@@ -563,6 +726,22 @@ const breadcrumbLd = {
     max-height: 88vh;
     object-fit: contain;
     mix-blend-mode: multiply;
+  }
+  .zoom-frame img.is-styled {
+    mix-blend-mode: normal;
+  }
+  .zoom-note {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    margin: 0;
+    text-align: center;
+    color: #fff;
+    font-size: var(--text-sm);
+  }
+  .zoom-note[hidden] {
+    display: none;
   }
   .zoom-close {
     position: fixed;
