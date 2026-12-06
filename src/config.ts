@@ -45,6 +45,8 @@ export const business = {
   instagramUrl: 'https://www.instagram.com/earthechodesigns',
   // Opening hours — shown in LocalBusiness schema. Update if these change.
   hours: 'Mon–Sat 09:00–17:00',
+  // The same hours in words, for page copy.
+  hoursLong: 'Monday to Saturday, 09:00 to 17:00',
 };
 
 export const contacts = {
@@ -114,13 +116,60 @@ export const deliveryOptions: DeliveryOption[] = [
   },
 ];
 
+/**
+ * Trust facts shown on the home page strip, product pages and About page.
+ * Only true statements: no invented years, numbers, reviews or awards.
+ */
 export const trustBadges = [
-  'Locally Made',
-  'Durable & Weather Resistant',
-  'Indoor & Outdoor Use',
-  'Drainage Holes Included',
-  'Unique Handcrafted Designs',
+  'Designed by hand in Soshanguve, Pretoria',
+  'Over a decade of design experience',
+  'Concrete made for sun and rain',
+  'Drainage holes included',
+  'Collect free or have it delivered',
+  'Pay by EFT, confirmed on WhatsApp',
 ];
+
+/**
+ * DESIGNER CARD (home page story band + About page).
+ * >>> TO FILL IN LATER <<<
+ *   surname:  Thabiso's surname, e.g. 'Mokoena'. Leave '' to show first name only.
+ *   portrait: file name of a portrait photo placed in src/assets/about/,
+ *             e.g. 'thabiso.jpg'. Leave '' to show the initial instead.
+ */
+export const designer = {
+  firstName: contacts.productionName,
+  surname: '', // <<< TODO: add surname
+  role: 'Chief Designer',
+  experience: 'Over 10 years of design experience.',
+  portrait: '', // <<< TODO: add portrait file name (src/assets/about/)
+};
+
+/**
+ * ABOUT PAGE PROCESS PHOTOS (2 or 3), hidden until filled in.
+ * >>> TO FILL IN LATER <<<
+ * Put the photos in src/assets/about/ and list them here, e.g.
+ *   { file: 'process-1.jpg', caption: 'Shaping a planter' },
+ * The section stays hidden while this list is empty.
+ */
+export const aboutProcessPhotos: { file: string; caption: string }[] = [];
+
+/** The About story (approved copy, used as written). Home shows the first two paragraphs. */
+export const aboutStory = {
+  heading: 'Designed by hand, made in Soshanguve',
+  paragraphs: [
+    `Every Earthecho piece begins with a design, and every design begins with ${contacts.productionName}. As our chief designer, he has spent more than a decade shaping ideas into form, and today that experience goes into concrete.`,
+    `Nothing here is copied from a catalogue. Each design is created and handcrafted in ${business.address.suburb}, ${business.address.city}, one piece at a time. That is why our planters, bowls, trays and garden features carry the small differences of real handwork, and why you will not find them in every garden on your street.`,
+    'The name is the idea. Earth is the oldest material there is, and nature is the best designer. We echo both: soft ribs, woven textures and quiet curves, set in concrete made for sun, rain and Gauteng winters.',
+    `When you order, you speak to ${contacts.ordersName} on WhatsApp. She will tell you honestly which piece suits your space, confirm your order, and arrange collection or delivery.`,
+    `We are local on purpose. You are buying from a ${business.location} workshop, not an import container. Every planter has drainage holes, because we want your plants to live.`,
+    `Come and see the work: ${business.address.street}, ${business.address.suburb}, ${business.hoursLong}.`,
+  ],
+};
+
+/** Google Maps link for the business address (opens the Maps app on phones). */
+export function mapsLink(): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress())}`;
+}
 
 export const productCategories = [
   'Statement',

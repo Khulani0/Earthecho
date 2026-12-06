@@ -1,24 +1,66 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TrustBadges from '../components/TrustBadges.astro';
+import DesignerCard from '../components/DesignerCard.astro';
 import LocalBusinessSchema from '../components/LocalBusinessSchema.astro';
-import { business, contacts, whatsappLink } from '../config';
+import { resolveProductImage } from '../lib/productImages';
+import { aboutProcessPhotos, aboutStory, business, contacts, mapsLink, whatsappLink } from '../config';
+import storyPhoto from '../assets/gallery/garden-6.jpg';
+
+// Process photos stay hidden until real ones are listed in src/config.ts.
+const process = aboutProcessPhotos
+  .map((p) => ({ ...p, asset: resolveProductImage(p.file) }))
+  .filter((p) => p.asset)
+  .slice(0, 3);
 ---
 
 <BaseLayout
   title="About"
-  description="Earthecho Designs handcrafts durable concrete planters and garden features in Pretoria, South Africa."
+  description="Earthecho Designs creates and handcrafts concrete planters, bowls, trays and garden features in Soshanguve, Pretoria, one piece at a time."
 >
   <LocalBusinessSchema slot="head" />
-  <section class="section">
+
+  <section class="section about">
+    <div class="container about-grid">
+      <article class="about-story">
+        <p class="eyebrow">Our story</p>
+        <h1>{aboutStory.heading}</h1>
+        {aboutStory.paragraphs.map((para) => <p>{para}</p>)}
+        <DesignerCard />
+      </article>
+      <div class="about-photo">
+        <Image
+          src={storyPhoto}
+          alt="Earthecho concrete bowl planter filled with pink and purple flowers"
+          widths={[400, 640, 900]}
+          sizes="(min-width: 960px) 440px, 100vw"
+          loading="eager"
+        />
+      </div>
+    </div>
+  </section>
+
+  {
+    process.length > 0 && (
+      <section class="section process" aria-labelledby="process-title">
+        <div class="container">
+          <h2 id="process-title" class="process-title">In the workshop</h2>
+          <div class="process-grid">
+            {process.map((p) => (
+              <figure>
+                <Image src={p.asset!} alt={p.caption} widths={[400, 640]} sizes="(min-width: 900px) 360px, 100vw" />
+                {p.caption && <figcaption>{p.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section visit-band">
     <div class="container container-narrow">
-      <p class="eyebrow">Our story</p>
-      <h1>Handcrafted in {business.location}</h1>
-      <p>
-        Earthecho Designs is a small {business.location} studio making concrete
-        planters and garden features by hand. This page will carry the full
-        story, the team and our workshop details — arriving soon.
-      </p>
       <h2 class="visit-title">Visit or contact us</h2>
       <address class="visit">
         {business.address.street}<br />
@@ -26,26 +68,100 @@ import { business, contacts, whatsappLink } from '../config';
         {business.address.region}, {business.address.country}
       </address>
       <p class="visit-contact">
-        Marketing &amp; orders: {contacts.ordersName},{' '}
+        Orders and WhatsApp: {contacts.ordersName},{' '}
         <a href={whatsappLink()}>{contacts.ordersPhoneDisplay}</a><br />
         Production: {contacts.productionName},{' '}
         <a href={`tel:+${contacts.productionNumber}`}>{contacts.productionPhoneDisplay}</a>
       </p>
+      <div class="visit-actions">
+        <a class="btn btn-primary" href={whatsappLink()}>Order on WhatsApp</a>
+        <a class="btn btn-outline" href={mapsLink()} target="_blank" rel="noopener">Open in Google Maps</a>
+      </div>
       <TrustBadges />
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .visit-title {
+  .about-grid {
+    display: grid;
+    gap: var(--space-12);
+  }
+  @media (min-width: 960px) {
+    .about-grid {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: var(--space-16);
+      align-items: start;
+    }
+    .about-photo {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-8));
+    }
+  }
+  .about-story {
+    max-width: 62ch;
+  }
+  .about-story p:not(.eyebrow) {
     font-size: var(--text-lg);
+    line-height: 1.7;
+  }
+  .about-story :global(.designer) {
     margin-top: var(--space-8);
   }
+  .about-photo {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+  }
+  .about-photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .process {
+    padding-top: 0;
+  }
+  .process-title {
+    font-size: var(--text-2xl);
+  }
+  .process-grid {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .process-grid figure {
+    margin: 0;
+  }
+  .process-grid :global(img) {
+    border-radius: var(--radius);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    width: 100%;
+  }
+  .process-grid figcaption {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    margin-top: var(--space-2);
+  }
+  .visit-band {
+    background: var(--color-paper);
+  }
+  .visit-title {
+    font-size: var(--text-2xl);
+  }
   .visit {
-    font-style: normal;
     margin-bottom: var(--space-3);
   }
   .visit-contact {
+    margin-bottom: var(--space-6);
+  }
+  .visit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
     margin-bottom: var(--space-8);
+  }
+  .visit-band :global(.trust-badges) {
+    justify-content: flex-start;
   }
 </style>

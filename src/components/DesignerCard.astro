@@ -1,0 +1,78 @@
+---
+/**
+ * Small profile card for the chief designer. Details (surname, portrait) are
+ * filled in later in src/config.ts → `designer`.
+ */
+import { Image } from 'astro:assets';
+import { designer } from '../config';
+import { resolveProductImage } from '../lib/productImages';
+
+const fullName = [designer.firstName, designer.surname].filter(Boolean).join(' ');
+const portrait = resolveProductImage(designer.portrait);
+---
+
+<div class="designer">
+  <div class="designer-photo" aria-hidden={portrait ? undefined : 'true'}>
+    {
+      portrait ? (
+        <Image src={portrait} alt={`${fullName}, ${designer.role}`} width={128} height={128} />
+      ) : (
+        <span class="designer-initial">{designer.firstName.charAt(0)}</span>
+      )
+    }
+  </div>
+  <p class="designer-text">
+    <strong class="designer-name">{fullName}</strong>, {designer.role}.<br />
+    <span class="designer-exp">{designer.experience}</span>
+  </p>
+</div>
+
+<style>
+  .designer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4);
+    background: var(--color-white);
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .designer-photo {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--color-botanical);
+    display: grid;
+    place-items: center;
+  }
+  .designer-photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .designer-initial {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    color: var(--color-white);
+    line-height: 1;
+  }
+  .designer-text {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .designer-name {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: var(--text-lg);
+    color: var(--color-botanical);
+  }
+  .designer-exp {
+    color: var(--text-muted);
+  }
+</style>

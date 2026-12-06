@@ -10,7 +10,7 @@ import type { ImageMetadata } from 'astro';
  * breaking the build.
  */
 const modules = import.meta.glob<{ default: ImageMetadata }>(
-  '../assets/{products,gallery}/*.{png,jpg,jpeg,webp,avif}',
+  '../assets/{products,gallery,about}/*.{png,jpg,jpeg,webp,avif}',
   { eager: true },
 );
 

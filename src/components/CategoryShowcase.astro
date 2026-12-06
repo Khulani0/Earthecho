@@ -1,125 +1,159 @@
 ---
 import { getCollection } from 'astro:content';
-import ProductImage from './ProductImage.astro';
+import { Image } from 'astro:assets';
 import { resolveProductImage } from '../lib/productImages';
 import { productCategories } from '../config';
 
 const products = await getCollection('products');
 
-// Build a card per category: count + a representative photo. Prefer the first
-// in-category product whose image file actually exists (so category thumbnails
-// never show a "photo coming soon" tile), falling back to the first product.
-const cards = productCategories.map((category) => {
+/**
+ * Lifestyle photo per category, only where a gallery photo really shows a
+ * piece from that category (checked by eye):
+ *   Planters        garden-5: Woven Basket Planter (SM17)
+ *   Bowls & Trays   garden-4: Square and Rectangular Tray Planters (COK1, COK2)
+ *   Garden Features garden-1: Bird Bath (SM6)
+ * Statement has no lifestyle photo yet, so it shows its best product photo
+ * on a stone-coloured panel. Change a file name here when new photos arrive.
+ */
+const lifestyle: Record<string, { file: string; alt: string }> = {
+  Planters: { file: 'garden-5.jpg', alt: 'Woven Basket Planter with a small conifer' },
+  'Bowls & Trays': { file: 'garden-4.jpg', alt: 'Two concrete tray planters, one planted with marigolds' },
+  'Garden Features': { file: 'garden-1.jpg', alt: 'Concrete bird bath on a garden path' },
+};
+
+const tiles = productCategories.map((category) => {
   const inCat = products
     .filter((p) => p.data.category === category)
-    .sort((a, b) => a.data.order - b.data.order);
-  const rep =
-    inCat.find((p) => resolveProductImage(p.data.image)) ?? inCat[0];
+    .sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.order - b.data.order);
+  const photo = lifestyle[category];
+  const lifestyleAsset = photo && resolveProductImage(photo.file);
+  const rep = inCat.find((p) => resolveProductImage(p.data.image));
   return {
     category,
     count: inCat.length,
-    image: rep?.data.image ?? '',
     href: `/shop?category=${encodeURIComponent(category)}`,
+    asset: lifestyleAsset ?? (rep ? resolveProductImage(rep.data.image) : undefined),
+    alt: lifestyleAsset ? photo.alt : rep ? rep.data.name : '',
+    isProduct: !lifestyleAsset,
   };
 });
-
-const blurb: Record<string, string> = {
-  Statement: 'Bold, tall pieces that anchor a space',
-  Planters: 'Everyday classics in every shape',
-  'Bowls & Trays': 'Low bowls and trays for arrangements',
-  'Garden Features': 'Sculptural bird baths and faces',
-};
 ---
 
-<section class="section cat-showcase">
+<section class="section cats" aria-labelledby="cats-title">
   <div class="container">
-    <div class="cat-head">
-      <p class="eyebrow">Browse</p>
-      <h2>Shop by category</h2>
+    <div class="section-head reveal">
+      <p class="eyebrow">Shop by category</p>
+      <h2 id="cats-title">Find the right piece for your space</h2>
     </div>
-    <div class="cat-grid">
+    <ul class="cat-grid reveal" role="list">
       {
-        cards.map((c) => (
-          <a class="cat-card" href={c.href}>
-            <div class="cat-media">
-              <ProductImage filename={c.image} alt={`${c.category} planters`} width={500} />
-            </div>
-            <div class="cat-body">
-              <h3 class="cat-name">{c.category}</h3>
-              <span class="cat-count">
-                {c.count} {c.count === 1 ? 'piece' : 'pieces'}
-              </span>
-            </div>
-          </a>
+        tiles.map((t) => (
+          <li>
+            <a class:list={['cat-tile', { 'is-product': t.isProduct }]} href={t.href}>
+              <div class="cat-media">
+                {t.asset && (
+                  <Image
+                    src={t.asset}
+                    alt={t.alt}
+                    widths={[320, 480, 640]}
+                    sizes="(min-width: 1000px) 280px, (min-width: 720px) 45vw, 50vw"
+                  />
+                )}
+              </div>
+              <div class="cat-label">
+                <span class="cat-name">{t.category}</span>
+                <span class="cat-count">
+                  {t.count} {t.count === 1 ? 'piece' : 'pieces'}
+                </span>
+              </div>
+            </a>
+          </li>
         ))
       }
-    </div>
+    </ul>
   </div>
 </section>
 
 <style>
-  .cat-showcase {
-    background: var(--surface-subtle);
-  }
-  .cat-head {
-    text-align: center;
-    margin-bottom: var(--space-8);
-  }
   .cat-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-6);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.75rem, 2vw, 1.5rem);
   }
-  .cat-card {
-    display: flex;
-    flex-direction: column;
-    color: var(--text);
+  @media (min-width: 1000px) {
+    .cat-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
-  .cat-card:hover {
-    color: var(--text);
-  }
-  .cat-media {
-    aspect-ratio: 1 / 1;
-    background: var(--surface);
-    border: 1px solid var(--border-soft);
+  .cat-tile {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
     border-radius: var(--radius);
     overflow: hidden;
+    color: var(--color-white);
+    background: color-mix(in srgb, var(--color-stone) 45%, var(--color-white));
+    isolation: isolate;
   }
+  .cat-tile:hover {
+    color: var(--color-white);
+  }
+  .cat-media,
   .cat-media :global(img) {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+  }
+  .cat-media :global(img) {
     object-fit: cover;
-    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  .cat-card:hover .cat-media :global(img) {
-    transform: scale(1.045);
+  /* Product photos have a white background: "multiply" lets the stone panel
+     show through the white so the piece sits on stone. */
+  .is-product .cat-media :global(img) {
+    object-fit: contain;
+    padding: 12% 10% 26%;
+    mix-blend-mode: multiply;
   }
-  .cat-card:hover .cat-name {
-    color: var(--color-botanical);
+  @media (prefers-reduced-motion: no-preference) {
+    .cat-tile:hover .cat-media :global(img) {
+      transform: scale(1.05);
+    }
   }
-  .cat-body {
-    padding: var(--space-4) var(--space-2) 0;
-    text-align: center;
+  .cat-tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(18, 30, 24, 0.78) 0%, rgba(18, 30, 24, 0.25) 38%, transparent 60%);
+    z-index: 1;
+  }
+  .cat-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    padding: clamp(0.85rem, 2.5vw, 1.4rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
   }
   .cat-name {
     font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: var(--text-xl);
-    margin: 0 0 var(--space-1);
+    font-size: clamp(1.1rem, 2.6vw, 1.55rem);
+    line-height: 1.15;
   }
   .cat-count {
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-    letter-spacing: 0.03em;
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.9;
   }
-  @media (max-width: 900px) {
-    .cat-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (max-width: 460px) {
-    .cat-grid {
-      grid-template-columns: 1fr;
-    }
+  .cat-tile:focus-visible {
+    outline-offset: 4px;
   }
 </style>
