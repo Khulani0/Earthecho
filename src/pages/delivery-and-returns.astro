@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { business, contacts, whatsappLink } from '../config';
+---
+
+<BaseLayout
+  title="Delivery and returns"
+  description="How collection and delivery work, what to do if a piece is damaged or faulty, and how to cancel an order with Earthecho Designs."
+>
+  <section class="section">
+    <div class="container container-narrow prose">
+      <h1>Delivery and returns</h1>
+
+      <h2>Collection</h2>
+      <p>
+        Collect from our workshop in {business.address.suburb}, {business.hoursLong}.
+        We arrange a time with you on WhatsApp. Please check your pieces before you
+        leave.
+      </p>
+
+      <h2>Delivery</h2>
+      <p>
+        We deliver by arrangement. The fee depends on the distance and is confirmed
+        with you on WhatsApp before you pay. Your order is prepared once your payment
+        shows in our bank account.
+      </p>
+
+      <h2>Damaged on delivery</h2>
+      <p>
+        Please check your pieces when they arrive. If anything is damaged, send us
+        photos on WhatsApp within 48 hours. We will replace the piece, or refund it if
+        we cannot replace it.
+      </p>
+
+      <h2>If something is wrong with your piece</h2>
+      <p>
+        If a piece has a fault, such as a crack that was not caused by use, tell us
+        within six months of receiving it. You choose: we repair it, replace it or
+        refund you.
+      </p>
+
+      <h2>Changed your mind</h2>
+      <p>
+        For orders delivered to you, you may cancel within 7 days of receiving the
+        piece, without giving a reason, if it is unused, undamaged and clean. You pay
+        the cost of returning it to us, and we refund you within 30 days. Pieces made
+        specially to your order cannot be cancelled this way.
+      </p>
+
+      <h2>What is not a fault</h2>
+      <p>
+        Every piece is handcrafted in concrete, so small differences in colour,
+        texture and tiny surface marks are part of its character. Concrete can also
+        chip if it is dropped or knocked, and that is not covered unless it happened
+        during delivery.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        WhatsApp {contacts.ordersName} on{' '}
+        <a href={whatsappLink()}>{contacts.ordersPhoneDisplay}</a> or email{' '}
+        <a href={`mailto:${business.email}`}>{business.email}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prose p {
+    max-width: 65ch;
+  }
+  .prose h2 {
+    margin-top: var(--space-8);
+  }
+</style>
