@@ -88,6 +88,13 @@
   --header-height: 68px;
 }
 
+/* Phones show the logo row and the link row, so the header is taller. */
+@media (max-width: 560px) {
+  :root {
+    --header-height: 96px;
+  }
+}
+
 /* --- Reset-ish base --- */
 *,
 *::before,

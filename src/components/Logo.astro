@@ -1,0 +1,33 @@
+---
+// The Earthecho Designs logo (Echo): the ringed mark with the name beside it.
+// The artwork is a small SVG file in /public (logo.svg, and logo-white.svg for the
+// green footer), so the browser caches it and it stays sharp at any size.
+// The name always sits beside the mark.
+interface Props {
+  /** "colour" for light backgrounds, "white" for the green footer. */
+  variant?: 'colour' | 'white';
+  class?: string;
+  /** Load straight away (header) or when scrolled near (footer). */
+  eager?: boolean;
+}
+const { variant = 'colour', class: className, eager = false } = Astro.props;
+const src = variant === 'white' ? '/logo-white.svg' : '/logo.svg';
+---
+
+<img
+  class:list={['logo', className]}
+  src={src}
+  alt="Earthecho Designs"
+  width="353"
+  height="81"
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+/>
+
+<style is:global>
+  .logo {
+    display: block;
+    height: 44px;
+    width: auto;
+  }
+</style>

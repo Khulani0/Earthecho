@@ -12,6 +12,7 @@ const schema = {
   name: business.name,
   description: business.framing,
   image: new URL('/og-default.jpg', Astro.site).href,
+  logo: new URL('/icon-512.png', Astro.site).href,
   url: Astro.site?.href,
   telephone: `+${contacts.whatsappNumber}`,
   email: business.email,

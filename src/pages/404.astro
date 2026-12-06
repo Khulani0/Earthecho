@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Logo from '../components/Logo.astro';
 import { whatsappLink } from '../config';
 ---
 
@@ -10,6 +11,7 @@ import { whatsappLink } from '../config';
 >
   <section class="section">
     <div class="container container-narrow not-found">
+      <Logo class="nf-logo" />
       <p class="eyebrow">Error 404</p>
       <h1>We couldn't find that page</h1>
       <p class="lead">
@@ -28,6 +30,10 @@ import { whatsappLink } from '../config';
 <style>
   .not-found {
     text-align: center;
+  }
+  .not-found :global(.nf-logo) {
+    height: 64px;
+    margin: 0 auto var(--space-8);
   }
   .lead {
     color: var(--text-muted);

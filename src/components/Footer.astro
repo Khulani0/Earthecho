@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 import { business, contacts, mapsLink, paymentLine, whatsappLink } from '../config';
 const a = business.address;
 const year = new Date().getFullYear();
@@ -7,7 +8,7 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-brand">
-      <span class="footer-name">{business.name}</span>
+      <Logo variant="white" class="footer-logo" />
       <p class="footer-tagline">{business.tagline}</p>
     </div>
 
@@ -40,6 +41,7 @@ const year = new Date().getFullYear();
         <a href="/gallery">Gallery</a>
         <a href="/about">About</a>
         <a href="/contact">Contact</a>
+        <a href="/delivery-and-returns">Delivery and returns</a>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
         <a href={business.facebookUrl} target="_blank" rel="noopener">Facebook</a>
@@ -77,10 +79,8 @@ const year = new Date().getFullYear();
     gap: var(--space-8);
     padding-block: var(--space-16) var(--space-8);
   }
-  .footer-name {
-    font-family: var(--font-serif);
-    font-size: var(--text-xl);
-    color: var(--color-white);
+  .footer-brand :global(.logo) {
+    height: 44px;
   }
   .footer-tagline {
     font-style: italic;

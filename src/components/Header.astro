@@ -1,5 +1,6 @@
 ---
 import { business } from '../config';
+import Logo from './Logo.astro';
 
 const nav = [
   { label: 'Home', href: '/' },
@@ -15,8 +16,7 @@ const path = Astro.url.pathname;
 <header class="site-header">
   <div class="container header-inner">
     <a href="/" class="brand" aria-label={`${business.name}, home`}>
-      <span class="brand-mark" aria-hidden="true">◈</span>
-      <span class="brand-name">Earthecho Designs</span>
+      <Logo eager />
     </a>
 
     <nav class="nav" aria-label="Primary">
@@ -105,15 +105,7 @@ const path = Astro.url.pathname;
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    font-family: var(--font-serif);
-    font-size: var(--text-xl);
-    font-weight: 600;
     color: var(--color-botanical);
-  }
-  .brand-mark {
-    color: var(--accent);
-    font-size: 1.1em;
   }
   .nav {
     display: flex;
@@ -153,21 +145,34 @@ const path = Astro.url.pathname;
     place-items: center;
   }
   @media (max-width: 560px) {
-    /* Keep logo mark, 5 links and cart on one row down to 320px wide. */
+    /* Phones: the logo and cart on the first row, the five links on a second
+       row, so the name is always shown beside the mark. */
     .header-inner {
-      gap: var(--space-2);
+      flex-wrap: wrap;
+      align-content: center;
+      row-gap: 0.15rem;
       padding-inline: var(--space-4);
     }
-    .nav {
-      gap: var(--space-3);
-      font-size: 0.8125rem;
-      min-width: 0;
+    .brand {
+      order: 1;
     }
     .cart-link {
+      order: 2;
       flex: none;
     }
-    .brand-name {
-      display: none;
+    .nav {
+      order: 3;
+      flex: 1 0 100%;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-inline: 0;
+      font-size: 0.875rem;
+    }
+    .nav-link {
+      padding-block: 0.35rem;
+    }
+    .header-inner :global(.logo) {
+      height: 32px;
     }
   }
 </style>

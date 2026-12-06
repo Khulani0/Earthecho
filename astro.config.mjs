@@ -12,7 +12,7 @@ export default defineConfig({
     sitemap({
       // Cart and checkout are private shopping steps, and 404 is an error page:
       // none of them belong on Google.
-      filter: (page) => !/\/(cart|checkout|404|logo-preview)\/?$/.test(page),
+      filter: (page) => !/\/(cart|checkout|404)\/?$/.test(page),
     }),
   ],
 });
