@@ -10,92 +10,257 @@ interface Props {
 
 const { product, loading = 'lazy' } = Astro.props;
 const { data } = product;
+const href = `/products/${product.id}`;
 ---
 
-<a
-  href={`/products/${product.id}`}
+<article
   class="card"
   data-category={data.category}
   data-price={data.price}
   data-name={data.name}
 >
   <div class="card-media">
-    <ProductImage
-      filename={data.image}
-      alt={`${data.name}, handcrafted concrete ${data.category.toLowerCase()} by Earthecho Designs`}
-      loading={loading}
-    />
+    <a class="card-photo" href={href} tabindex="-1" aria-hidden="true">
+      <ProductImage
+        filename={data.image}
+        alt=""
+        width={520}
+        sizes="(min-width: 1000px) 280px, 50vw"
+        loading={loading}
+      />
+    </a>
     {!data.inStock && <span class="badge-oos">Sold out</span>}
+    {
+      data.inStock && (
+        <button
+          type="button"
+          class="quick-add"
+          data-code={data.code}
+          data-name={data.name}
+          data-price={data.price}
+          data-image={data.image}
+          aria-label={`Add ${data.name} to cart`}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path
+              class="icon-plus"
+              d="M12 5v14M5 12h14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+            <path
+              class="icon-tick"
+              d="M5 12.5l4.5 4.5L19 7.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      )
+    }
   </div>
   <div class="card-body">
-    <h3 class="card-name">{data.name}</h3>
+    <span class="card-tag">{data.category}</span>
+    <h3 class="card-name"><a href={href}>{data.name}</a></h3>
     <p class="card-price">{formatPrice(data.price)}</p>
   </div>
-</a>
+</article>
+
+<script>
+  import { addItem } from '../scripts/cart';
+
+  // One listener serves every card on the page.
+  let live: HTMLElement | null = null;
+  function announce(text: string) {
+    if (!live) {
+      live = document.createElement('div');
+      live.className = 'visually-hidden';
+      live.setAttribute('role', 'status');
+      live.setAttribute('aria-live', 'polite');
+      document.body.appendChild(live);
+    }
+    live.textContent = '';
+    setTimeout(() => (live!.textContent = text), 30);
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLButtonElement>('.quick-add');
+    if (!btn) return;
+    addItem(
+      {
+        code: btn.dataset.code ?? '',
+        name: btn.dataset.name ?? '',
+        price: Number(btn.dataset.price) || 0,
+        image: btn.dataset.image ?? '',
+      },
+      1,
+    );
+    btn.classList.add('is-added');
+    announce(`${btn.dataset.name} added to your cart`);
+    setTimeout(() => btn.classList.remove('is-added'), 1500);
+  });
+</script>
 
 <style>
   .card {
+    position: relative;
     display: flex;
     flex-direction: column;
     background: transparent;
     color: var(--text);
+    min-width: 0;
   }
-  .card:hover {
-    color: var(--text);
-  }
+
+  /* One frame for every piece: a soft stone panel. The photos have a plain
+     white background, so "multiply" lets the stone show through and each
+     piece sits on the panel instead of in a white box. */
   .card-media {
     position: relative;
-    aspect-ratio: 1 / 1;
-    background: var(--surface);
-    border: 1px solid var(--border-soft);
+    aspect-ratio: 4 / 5;
     border-radius: var(--radius);
     overflow: hidden;
+    background: color-mix(in srgb, var(--color-stone) 24%, var(--color-white));
+    isolation: isolate;
+    /* Above the whole-card link, so the quick-add button can be clicked. */
+    z-index: 2;
+  }
+  .card-photo {
+    position: absolute;
+    inset: 0;
+    display: block;
   }
   .card-media :global(img) {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    object-fit: contain;
+    padding: 7%;
+    mix-blend-mode: multiply;
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  .card:hover .card-media {
-    border-color: var(--border);
+  .card-media :global(.photo-pending) {
+    height: 100%;
+    border: none;
+    background: transparent;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .card:hover .card-media :global(img) {
-      transform: scale(1.045);
+    .card:hover .card-media :global(img),
+    .card:focus-within .card-media :global(img) {
+      transform: scale(1.06);
     }
   }
+
+  .quick-add {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-botanical);
+    color: var(--color-white);
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(35, 36, 31, 0.18);
+    transition:
+      background 0.2s ease,
+      transform 0.2s ease;
+  }
+  .quick-add:hover {
+    background: var(--color-botanical-dark);
+  }
+  .quick-add.is-added {
+    background: var(--color-terracotta-deep);
+  }
+  .icon-tick,
+  .quick-add.is-added .icon-plus {
+    display: none;
+  }
+  .quick-add.is-added .icon-tick {
+    display: inline;
+  }
+  /* On devices with a mouse the button waits until you point at the card;
+     on touch screens it is always there. Keyboard focus always shows it. */
+  @media (hover: hover) and (pointer: fine) {
+    .quick-add {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    .card:hover .quick-add,
+    .card:focus-within .quick-add,
+    .quick-add.is-added {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quick-add {
+      transition: none;
+    }
+  }
+
   .badge-oos {
     position: absolute;
     top: var(--space-3);
     left: var(--space-3);
+    z-index: 2;
     background: var(--color-charcoal);
     color: var(--color-white);
     font-size: var(--text-xs);
     padding: 0.2rem 0.55rem;
     border-radius: 999px;
   }
+
   .card-body {
-    padding: var(--space-4) var(--space-2) 0;
-    text-align: center;
+    padding: var(--space-3) var(--space-1) 0;
+    text-align: left;
+  }
+  .card-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-charcoal) 88%, var(--color-white));
+    background: color-mix(in srgb, var(--color-stone) 20%, var(--color-white));
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    margin-bottom: var(--space-2);
   }
   .card-name {
     font-family: var(--font-serif);
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
     font-weight: 400;
-    line-height: 1.2;
-    margin: 0 0 var(--space-2);
+    line-height: 1.25;
+    margin: 0 0 var(--space-1);
+  }
+  .card-name a {
     color: var(--color-charcoal);
     transition: color 0.15s ease;
   }
-  .card:hover .card-name {
+  /* The whole card is clickable through the name's link. */
+  .card-name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .card:hover .card-name a {
     color: var(--color-botanical);
   }
   .card-price {
     margin: 0;
-    font-weight: 500;
-    color: var(--text-muted);
+    font-weight: 600;
+    color: var(--color-botanical);
     font-size: var(--text-base);
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
   }
 </style>
