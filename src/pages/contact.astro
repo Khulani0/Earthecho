@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LocalBusinessSchema from '../components/LocalBusinessSchema.astro';
-import { business, contacts, whatsappLink } from '../config';
+import { business, contacts, whatsappLink, fullAddress } from '../config';
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(fullAddress())}&output=embed`;
 
 // Optional Formspree form (free, no server). Set PUBLIC_FORMSPREE_ID in the
 // environment to enable it; otherwise the form falls back to WhatsApp + email.
@@ -11,7 +12,7 @@ const formAction = formspreeId ? `https://formspree.io/f/${formspreeId}` : '';
 
 <BaseLayout
   title="Contact"
-  description="Get in touch with Earthecho Designs in Pretoria — WhatsApp, call, email or send an enquiry."
+  description="Get in touch with Earthecho Designs in Soshanguve, Pretoria — WhatsApp, call, email or send an enquiry."
 >
   <LocalBusinessSchema slot="head" />
 
@@ -28,12 +29,12 @@ const formAction = formspreeId ? `https://formspree.io/f/${formspreeId}` : '';
 
         <ul class="contact-list">
           <li>
-            <span class="label">WhatsApp / Orders</span>
+            <span class="label">Marketing &amp; orders (WhatsApp)</span>
             <a href={whatsappLink()}>{contacts.ordersName} — {contacts.ordersPhoneDisplay}</a>
           </li>
           <li>
             <span class="label">Production</span>
-            <span>{contacts.productionName} — {contacts.productionPhoneDisplay}</span>
+            <a href={`tel:+${contacts.productionNumber}`}>{contacts.productionName} — {contacts.productionPhoneDisplay}</a>
           </li>
           <li>
             <span class="label">Email</span>
@@ -41,7 +42,11 @@ const formAction = formspreeId ? `https://formspree.io/f/${formspreeId}` : '';
           </li>
           <li>
             <span class="label">Find us</span>
-            <span>{business.location}</span>
+            <address>
+              {business.address.street}<br />
+              {business.address.suburb}, {business.address.city}<br />
+              {business.address.region}, {business.address.country}
+            </address>
           </li>
           <li>
             <span class="label">Hours</span>
@@ -109,11 +114,11 @@ const formAction = formspreeId ? `https://formspree.io/f/${formspreeId}` : '';
   <!-- Map -->
   <section class="map-section">
     <iframe
-      title="Earthecho Designs location — Pretoria"
+      title="Map showing the Earthecho Designs address in Soshanguve, Pretoria"
       class="map"
       loading="lazy"
       referrerpolicy="no-referrer-when-downgrade"
-      src="https://www.google.com/maps?q=Pretoria,+South+Africa&output=embed"
+      src={mapSrc}
     ></iframe>
   </section>
 </BaseLayout>

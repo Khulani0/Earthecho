@@ -1,5 +1,6 @@
 ---
 import { business, contacts } from '../config';
+const addr = business.address;
 
 // LocalBusiness structured data — powers local SEO (Google Maps, "concrete
 // planters Pretoria", the knowledge panel) and links the site to the
@@ -15,12 +16,30 @@ const schema = {
   email: business.email,
   address: {
     '@type': 'PostalAddress',
-    addressLocality: 'Pretoria',
-    addressRegion: 'Gauteng',
-    addressCountry: 'ZA',
+    // No postalCode on purpose: we don't have a confirmed one yet.
+    streetAddress: `${addr.street}, ${addr.suburb}`,
+    addressLocality: addr.city,
+    addressRegion: addr.region,
+    addressCountry: addr.countryCode,
   },
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      name: contacts.ordersName,
+      telephone: `+${contacts.whatsappNumber}`,
+      availableLanguage: 'en',
+    },
+    {
+      '@type': 'ContactPoint',
+      contactType: 'customer service',
+      name: contacts.productionName,
+      telephone: `+${contacts.productionNumber}`,
+      availableLanguage: 'en',
+    },
+  ],
   areaServed: [
-    { '@type': 'City', name: 'Pretoria' },
+    { '@type': 'City', name: addr.city },
     { '@type': 'Country', name: 'South Africa' },
   ],
   openingHours: 'Mo-Sa 09:00-17:00',

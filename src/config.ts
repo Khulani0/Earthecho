@@ -1,10 +1,16 @@
 /**
  * Central site configuration — edit business details, delivery and contact here.
  *
- * PUBLIC values only. Bank/EFT details are NOT kept here because this file is
- * bundled into public pages. EFT details live in an environment variable and are
- * only rendered on the private order-confirmation screen (see Phase 3).
+ * Everything in this file is PUBLIC: it is built into the website pages.
+ * This includes the bank (EFT) details below, which the owner has chosen to
+ * show on the order-confirmation screen. Do not put passwords or keys here.
  */
+
+/** One-line full address, e.g. for the footer, contact page and map. */
+export function fullAddress(): string {
+  const a = business.address;
+  return `${a.street}, ${a.suburb}, ${a.city}, ${a.region}, ${a.country}`;
+}
 
 export const business = {
   name: 'Earthecho Designs',
@@ -12,8 +18,17 @@ export const business = {
   framing:
     'Locally handcrafted concrete garden features designed to bring natural elegance and timeless style to your indoor and outdoor spaces.',
   registration: '2025/496004/07',
-  // Exact street address TBC.
+  // Short place name used in headings and sentences ("Handcrafted in Pretoria").
   location: 'Pretoria',
+  // Full street address. No postal code is shown because we don't have one yet.
+  address: {
+    street: '53/1632 Cronje Street, Block XX B2',
+    suburb: 'Soshanguve',
+    city: 'Pretoria',
+    region: 'Gauteng',
+    country: 'South Africa',
+    countryCode: 'ZA',
+  },
   email: 'Earthechodesigns@outlook.com',
   // Google Business Profile (from the shared Google listing).
   googleBusinessUrl: 'https://share.google/m8AJS7MYNogJLj8gu',
@@ -26,14 +41,16 @@ export const business = {
 };
 
 export const contacts = {
-  // Sindi Mhlophe — marketing / orders. This is the WhatsApp order number too.
-  ordersName: 'Sindi Mhlophe',
-  ordersPhoneDisplay: '079 680 6971',
+  // Sindi — marketing and orders. This is the WhatsApp order number too.
+  ordersName: 'Sindi',
+  ordersPhoneDisplay: '+27 79 680 6971',
   // International format for WhatsApp deep links (no +, no spaces).
   whatsappNumber: '27796806971',
-  // Thabiso Masuku — production.
-  productionName: 'Thabiso Masuku',
-  productionPhoneDisplay: '074 966 1140',
+  // Thabiso — production.
+  productionName: 'Thabiso',
+  productionPhoneDisplay: '+27 74 966 1140',
+  // International format, no + or spaces (used for tel: links).
+  productionNumber: '27749661140',
 };
 
 export const delivery = {

@@ -218,3 +218,8 @@ img {
   white-space: nowrap;
   border: 0;
 }
+
+/* Postal addresses use <address>; browsers italicise it by default. */
+address {
+  font-style: normal;
+}

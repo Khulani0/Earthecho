@@ -1,5 +1,6 @@
 ---
 import { business, contacts, whatsappLink } from '../config';
+const a = business.address;
 const year = new Date().getFullYear();
 ---
 
@@ -12,13 +13,19 @@ const year = new Date().getFullYear();
 
     <div class="footer-col">
       <h4 class="footer-heading">Visit &amp; Contact</h4>
-      <p>{business.location}</p>
+      <address class="footer-address">
+        {a.street}<br />
+        {a.suburb}, {a.city}<br />
+        {a.region}, {a.country}
+      </address>
       <p>
         <a href={`mailto:${business.email}`}>{business.email}</a>
       </p>
       <p>
-        {contacts.ordersName}: {contacts.ordersPhoneDisplay}<br />
-        {contacts.productionName}: {contacts.productionPhoneDisplay}
+        Orders &amp; WhatsApp — {contacts.ordersName}:
+        <a href={`tel:+${contacts.whatsappNumber}`}>{contacts.ordersPhoneDisplay}</a><br />
+        Production — {contacts.productionName}:
+        <a href={`tel:+${contacts.productionNumber}`}>{contacts.productionPhoneDisplay}</a>
       </p>
     </div>
 
@@ -83,6 +90,11 @@ const year = new Date().getFullYear();
     text-transform: uppercase;
     letter-spacing: 0.12em;
     font-size: var(--text-xs);
+    margin-bottom: var(--space-3);
+  }
+  .footer-address {
+    font-style: normal;
+    font-size: var(--text-sm);
     margin-bottom: var(--space-3);
   }
   .footer-col p {
