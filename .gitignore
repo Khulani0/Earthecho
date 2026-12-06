@@ -14,8 +14,8 @@ node_modules/
 .env.local
 *.local
 
-# vercel
-.vercel/
+# cloudflare / wrangler local state
+.wrangler/
 
 # os / editor
 .DS_Store
