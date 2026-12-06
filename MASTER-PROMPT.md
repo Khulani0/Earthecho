@@ -74,8 +74,9 @@
 - Google Fonts: **Fraunces** (serif headings) + **Inter** (sans body), preloaded.
 - Images optimised at build via `astro:assets` (<Image>) → WebP.
 - Hosting: **Vercel Hobby (free)** — confirmed sufficient; no credit card / Pro needed.
-- `astro.config.mjs` has `site: 'https://earthecho.co.za'` (placeholder until domain
-  is bought; update once the real domain is live).
+- The live domain is **https://earthechodesigns.co.za**, set once as `SITE_URL` in
+  `src/config.ts`. `astro.config.mjs`, the generated `robots.txt` and the generated
+  `/admin/config.yml` (template in `src/data/admin-config.yml`) all read it.
 
 ### Commands
 ```
@@ -98,7 +99,7 @@ README.md               # dev overview
 HANDOVER.md             # plain-language owner guide (CMS, domain, SEO, security)
 public/
   favicon.svg
-  robots.txt            # allow all + sitemap
+  (robots.txt and admin/config.yml are generated at build from src/config.ts)
   og-default.jpg        # branded 1200×630 share image (generated)
   admin/
     index.html          # Sveltia CMS loader
@@ -299,8 +300,8 @@ Two options, both edit the same content collections (products + gallery):
   guided Products/Gallery forms (name, price, category, dimensions, description,
   drag-drop photos, in-stock/featured, sort order). Save → commit → Vercel rebuild →
   live in ~1 min. No Cloudflare/worker needed.
-- **Sveltia CMS (branded /admin):** `public/admin/index.html` + `public/admin/
-  config.yml`. Needs a one-time GitHub OAuth App + the free `sveltia-cms-auth`
+- **Sveltia CMS (branded /admin):** `public/admin/index.html` + `src/data/admin-config.yml`
+  (served as `/admin/config.yml`). Needs a one-time GitHub OAuth App + the free `sveltia-cms-auth`
   Cloudflare Worker; put the worker URL in config.yml `base_url`. Branch in config =
   `claude/quirky-galileo-uu0vpe` (update if the production branch changes).
 - Media stored in `src/assets/products` and `src/assets/gallery`; resolver tolerates
@@ -313,10 +314,9 @@ Two options, both edit the same content collections (products + gallery):
 1. **Deploy to Vercel** (owner): Add New → Project → import Khulani0/Earthecho →
    framework auto = Astro → Deploy. Branch is already the
    default, so it deploys as-is. Free Hobby plan; ignore credit-card/Pro prompts.
-2. **Buy `.co.za` domain at Afrihost**, add it in Vercel → Settings → Domains, copy
-   the DNS records into Afrihost. HTTPS automatic. Then update `site` in
-   astro.config.mjs + CMS `site_url` to the real domain.
-3. **Exact Pretoria street address** — update config + Google map + schema when known.
+2. **Domain `earthechodesigns.co.za`** (Afrihost): add it in Vercel → Settings → Domains, copy
+   the DNS records into Afrihost. HTTPS automatic. The domain is already set in the code (`SITE_URL`).
+3. ~~Exact street address~~ — done (Soshanguve, in `src/config.ts`); postal code still unknown.
 4. **Google Search Console** — verify (DNS TXT or `PUBLIC_GSC_VERIFICATION`), submit
    sitemap. Optionally enable cookieless analytics (Vercel Web Analytics toggle or
    `PUBLIC_CF_ANALYTICS_TOKEN`).

@@ -72,14 +72,14 @@ The form then emails you each enquiry. No server needed.
 
 ## 6. Your domain (Afrihost → Vercel)
 **Yes, this works well.** Keep hosting on Vercel (so Sindi's edits publish automatically) and just point your `.co.za` domain at it:
-1. Buy the domain at **Afrihost** (e.g. `earthecho.co.za`). *(Note: a domain is like `earthecho.co.za` — there's no `@`; an address with `@` is an email address.)*
+1. Buy the domain at **Afrihost** (`earthechodesigns.co.za`). *(Note: a domain is like `earthechodesigns.co.za` — there's no `@`; an address with `@` is an email address.)*
 2. In **Vercel → your project → Settings → Domains**, type your domain and click **Add**.
 3. Vercel shows you DNS records (usually an **A record** to `76.76.21.21` and/or a **CNAME** to `cname.vercel-dns.com`).
 4. In **Afrihost's DNS/ClientZone**, add those records exactly as Vercel shows.
 5. Wait for it to verify (minutes to a few hours). Vercel adds **HTTPS automatically** and forces it on.
 6. In `astro.config.mjs`, set `site:` to your final domain, and update the CMS config `site_url`. (I can do this for you once you've bought it.)
 
-When people search Google, they'll find **earthecho.co.za**.
+When people search Google, they'll find **earthechodesigns.co.za**.
 
 ## 7. Free Vercel plan — is it enough?
 **Yes.** The Vercel **Hobby (free)** plan comfortably runs a static store like this — fast global hosting, automatic HTTPS, auto-deploys. You do **not** need to add a credit card or upgrade to Pro. Ignore those prompts.
@@ -101,7 +101,7 @@ mobile-first, HTTPS. To *monitor* it, all free:
    - **DNS TXT record** at Afrihost (easiest), or
    - **HTML tag**: copy the content value Google gives you into the Vercel env var
      `PUBLIC_GSC_VERIFICATION`, then Redeploy.
-   Then **submit your sitemap**: `https://earthecho.co.za/sitemap-index.xml`.
+   Then **submit your sitemap**: `https://earthechodesigns.co.za/sitemap-index.xml`.
    Use its **URL Inspection** tool to confirm product/category pages are indexed.
    Search Console itself shows your keywords, clicks, and average position — this
    replaces paid tools (Semrush/Ahrefs) for a small store.

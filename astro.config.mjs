@@ -1,11 +1,12 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { SITE_URL } from './src/config.ts';
 
-// Update `site` to the live domain once it is pointed at Vercel (Phase 6).
-// It is required for a correct sitemap.xml, canonical URLs and Open Graph links.
+// The site address comes from SITE_URL in src/config.ts (the single source).
+// It drives the sitemap, canonical URLs and Open Graph links.
 export default defineConfig({
-  site: 'https://earthecho.co.za',
+  site: SITE_URL,
   output: 'static',
   integrations: [
     sitemap({

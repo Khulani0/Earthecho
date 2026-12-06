@@ -12,6 +12,13 @@ export function fullAddress(): string {
   return `${a.street}, ${a.suburb}, ${a.city}, ${a.region}, ${a.country}`;
 }
 
+/**
+ * THE address of the live website. Change it here and only here: the sitemap,
+ * canonical links, robots.txt, share links, structured data and the CMS
+ * settings all read it from this line.
+ */
+export const SITE_URL = 'https://earthechodesigns.co.za';
+
 export const business = {
   name: 'Earthecho Designs',
   tagline: "Bringing Nature's Designs Home",

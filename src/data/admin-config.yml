@@ -19,8 +19,9 @@ backend:
   base_url: https://REPLACE-WITH-YOUR-AUTH-WORKER.workers.dev
 
 # Nice-to-haves
-site_url: https://earthecho.co.za
-display_url: https://earthecho.co.za
+# The address below is filled in at build time from SITE_URL in src/config.ts.
+site_url: __SITE_URL__
+display_url: __SITE_URL__
 logo_url: /favicon.svg
 
 # Default location for uploaded media (products). Gallery overrides per-field.
