@@ -1,8 +1,10 @@
 # ------------------------------------------------------------------
-# Pages CMS configuration (https://pagescms.org)
-# The EASIEST editor for Sindi: no setup to deploy. She signs in at
-# app.pagescms.org with GitHub, opens this repo, and edits via forms.
-# On Save it commits here and Vercel rebuilds — live in about a minute.
+# Pages CMS settings (https://pagescms.org/docs/configuration/)
+# The owner edits products and gallery photos at https://app.pagescms.org
+# (sign in with GitHub). Each Save is a commit to this repository;
+# Cloudflare then rebuilds the site, live in about two minutes.
+#
+# The fields below must match the content schema in src/content.config.ts.
 # ------------------------------------------------------------------
 
 media:
@@ -17,41 +19,110 @@ media:
     output: /src/assets/gallery
     extensions: [png, jpg, jpeg, webp]
 
+settings:
+  content:
+    # Keep any front matter keys this file doesn't describe, instead of dropping them.
+    merge: true
+
 content:
   - name: products
     label: Products
     type: collection
     path: src/content/products
-    filename: '{fields.code | lower}.md'
+    # The file name becomes the web address: code EE23 -> /products/ee23/
+    filename: '{fields.code}.md'
     view:
-      fields: [name, category, price, order]
+      primary: name
+      fields: [name, code, category, price, inStock]
       sort: [order, price, name]
+      search: [name, code, description]
+      default:
+        sort: order
+        order: asc
     fields:
-      - { name: code, label: Product code, type: string, description: "Short UNIQUE code, e.g. EE23. Becomes the web address." }
-      - { name: name, label: Name, type: string }
-      - { name: price, label: Price (R), type: number, description: "Rand only, no cents." }
+      - name: code
+        label: Product code
+        type: string
+        required: true
+        description: "Short UNIQUE code, e.g. EE23. It becomes the web address, so don't change it later."
+      - name: name
+        label: Name
+        type: string
+        required: true
       - name: category
         label: Category
         type: select
+        required: true
         options:
           values: [Statement, Planters, "Bowls & Trays", Garden Features]
-      - { name: dimensions, label: Dimensions, type: string, description: "e.g. 40 × 50 cm" }
-      - { name: description, label: Description, type: text, description: "2–3 sentences: handcrafted cement, indoor/outdoor, drainage holes." }
-      - { name: image, label: Main photo, type: image, options: { media: product-media }, description: "Clear photo on a plain white background." }
-      - { name: altImages, label: More photos, type: image, list: true, options: { media: product-media } }
-      - { name: inStock, label: In stock, type: boolean, default: true }
-      - { name: featured, label: Featured on homepage, type: boolean, default: false }
-      - { name: order, label: Sort order, type: number, default: 99, description: "Lower shows first." }
+      - name: dimensions
+        label: Dimensions
+        type: string
+        required: true
+        description: "e.g. 40 × 50 cm"
+      - name: price
+        label: Price (R)
+        type: number
+        required: true
+        options: { min: 0 }
+        description: "Whole rand only, no cents. No VAT is charged."
+      - name: description
+        label: Description
+        type: text
+        required: true
+        description: "2–3 sentences: handcrafted concrete, indoor/outdoor use, drainage holes."
+      - name: image
+        label: Main photo
+        type: image
+        required: true
+        options: { media: product-media }
+        description: "Clear photo on a plain white background."
+      - name: altImages
+        label: More photos
+        type: image
+        options: { media: product-media, multiple: true, unique: true }
+        description: "Optional extra views, shown as thumbnails on the product page."
+      - name: inStock
+        label: In stock
+        type: boolean
+        default: true
+        description: "Switch off to show the piece as out of stock."
+      - name: featured
+        label: Bestseller
+        type: boolean
+        default: false
+        description: "Marks a bestseller. Not shown on the site at the moment."
+      - name: order
+        label: Sort order
+        type: number
+        default: 99
+        description: "Lower numbers show first in the range."
 
   - name: gallery
     label: Gallery
     type: collection
     path: src/content/gallery
-    filename: 'gallery-{fields.order}.md'
+    # A date-and-time name, so two photos can never get the same file name.
+    filename: 'garden-{year}{month}{day}-{hour}{minute}{second}.md'
     view:
+      primary: caption
       fields: [caption, order]
       sort: [order]
+      default:
+        sort: order
+        order: asc
     fields:
-      - { name: image, label: Photo, type: image, options: { media: gallery-media } }
-      - { name: caption, label: Caption, type: string, required: false }
-      - { name: order, label: Sort order, type: number, default: 99 }
+      - name: image
+        label: Photo
+        type: image
+        required: true
+        options: { media: gallery-media }
+      - name: caption
+        label: Caption
+        type: string
+        description: "Short description of the photo (also used for accessibility)."
+      - name: order
+        label: Sort order
+        type: number
+        default: 99
+        description: "Lower numbers show first."
