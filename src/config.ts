@@ -53,6 +53,18 @@ export const contacts = {
   productionNumber: '27749661140',
 };
 
+/**
+ * Bank (EFT) details, shown on the order-confirmation screen. These are public
+ * on purpose (the owner's decision). Change them here and nowhere else.
+ */
+export const payment = {
+  bank: 'Capitec Business Banking',
+  accountName: 'Earthecho Designs PTY LTD',
+  accountType: 'Current',
+  accountNumber: '1053935080',
+  branchCode: '450105',
+};
+
 export const delivery = {
   // Where customers collect their order from.
   collectionSuburb: 'Soshanguve',

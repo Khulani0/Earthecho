@@ -9,7 +9,7 @@ Plain-language guide to how your website works and how to run it. No code needed
 - Your site is built with **Astro** and lives in a **GitHub** repository (`Khulani0/Earthecho`).
 - It's hosted on **Vercel**, which rebuilds the site automatically every time something changes in GitHub.
 - **No database, no monthly software fees.** Products and gallery photos are files in the repo.
-- **Orders happen over WhatsApp** (to 079 680 6971). You confirm delivery and payment with the customer, who pays by EFT.
+- **Orders happen over WhatsApp** (to Sindi, see `src/config.ts`). You confirm the order, and the delivery fee if any, with the customer, who then pays by EFT using the details on the confirmation screen.
 - Architecture in one line: *static Astro + Git-based CMS + WhatsApp checkout, no database, hosted on Vercel.*
 
 ## 2. Where everything lives
@@ -19,8 +19,7 @@ Plain-language guide to how your website works and how to run it. No code needed
 | The 22 products | `src/content/products/` (one file each) |
 | Product photos | `src/assets/products/` |
 | Gallery photos | `src/assets/gallery/` + `src/content/gallery/` |
-| Business details, WhatsApp number, delivery fee | `src/config.ts` |
-| Bank/EFT details (private) | Vercel Environment Variables (not in the code) |
+| Business details, address, phone numbers, delivery options, bank (EFT) details | `src/config.ts` |
 | The pages (home, shop, about…) | `src/pages/` |
 
 ## 3. How Sindi adds or edits a product (the CMS)
@@ -55,13 +54,12 @@ Once done, Sindi just visits `/admin`, clicks **Sign in with GitHub**, and edits
 
 ## 4. Config values and what they do
 
-Public settings live in `src/config.ts` — WhatsApp number, Pretoria delivery fee (R150), business details, hours, Facebook & Google links.
+Public settings live in `src/config.ts` — WhatsApp number, address, phone numbers, delivery options, bank (EFT) details, hours, Facebook & Google links. The bank details are public on purpose and are shown on the order-confirmation screen.
 
 Private values live in **Vercel → your project → Settings → Environment Variables**:
 
 | Variable | What it's for |
 | --- | --- |
-| `EFT_BANK`, `EFT_ACCOUNT_NUMBER`, `EFT_BRANCH_CODE`, `EFT_ACCOUNT_NAME` | Shown ONLY on the order-confirmation screen, never a public page |
 | `PUBLIC_FORMSPREE_ID` | Turns on the Contact enquiry form (see below) |
 
 After changing an environment variable in Vercel, click **Redeploy** for it to take effect.

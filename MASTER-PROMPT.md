@@ -34,7 +34,8 @@
   Claude-Session: https://claude.ai/code/session_01BMtkJvP7q4yyZfFD5VwroB
   ```
   (Use the CURRENT session's attribution lines if different.)
-- Never commit secrets (.env, EFT values, keys).
+- Never commit secrets (.env files, API keys, tokens). Bank (EFT) details are the one
+  exception: the owner chose to show them publicly; they live only in `src/config.ts`.
 
 ---
 
@@ -45,20 +46,22 @@
 - **Framing line:** *Locally handcrafted concrete garden features designed to bring
   natural elegance and timeless style to your indoor and outdoor spaces.*
 - **Material wording:** always **"concrete"** (not "cement") — standardised site-wide.
-- **Location:** **Pretoria** (exact street address = TBC; currently just "Pretoria")
+- **Address:** 53/1632 Cronje Street, Block XX B2, Soshanguve, Pretoria, Gauteng, South Africa (no postal code yet; do not invent one). Single source: `src/config.ts`.
 - **Registration:** 2025/496004/07 (NOT shown on the site — removed from footer)
 - **Email:** Earthechodesigns@outlook.com
-- **Orders / WhatsApp:** Sindi Mhlophe — 079 680 6971 → intl `27796806971`
-- **Production:** Thabiso Masuku — 074 966 1140
+- **Marketing & orders (WhatsApp):** Sindi — see `src/config.ts` (`contacts`)
+- **Production:** Thabiso — see `src/config.ts` (`contacts`)
 - **Hours:** Mon–Sat 09:00–17:00
-- **EFT (Capitec):** account 1053935080, branch 450105 — **confirmation screen ONLY,
-  from env vars, never a public page.**
+- **EFT / bank details:** shown on the order-confirmation screen. They are public by
+  the owner's decision and live in `src/config.ts` (the `payment` block). Not in env vars.
 - **Social:**
   - Facebook: https://www.facebook.com/share/1JCQwU1tSC/
   - Instagram: https://www.instagram.com/earthechodesigns
   - Google Business Profile: https://share.google/m8AJS7MYNogJLj8gu
-- **Delivery:** (1) Collect from Pretoria — free; (2) Pretoria local delivery — flat
-  **R150**; (3) National — quote on request (we contact before payment).
+- **Delivery (current):** (1) Collect from Soshanguve — free; (2) Delivery — fee
+  calculated by distance and confirmed on WhatsApp before payment. No delivery fee is
+  added to cart/checkout totals until a distance calculator exists. The old flat R150
+  and national options were removed.
 - Prices in **ZAR, no VAT charged** (stated at checkout/footer).
 - **Payfast card payments:** wanted LATER, NOT now (clean serverless add-on later).
 
@@ -118,7 +121,6 @@ src/
   lib/
     productImages.ts    # globs src/assets/{products,gallery}; basename-tolerant resolver
     format.ts           # formatPrice -> "R749"
-    eft.ts              # reads EFT_* env (server/build only)
   scripts/cart.ts       # localStorage cart module (events, add/update/remove/subtotal)
   content/
     products/*.md       # 22 products (frontmatter schema)
@@ -235,7 +237,7 @@ indoor/outdoor, drainage holes).
    so categories/sizes stay accurate.
 4. **Cape Town → Pretoria** everywhere (exact address TBC).
 5. **"cement" → "concrete"** standardised across all copy.
-6. **Local delivery fee = R150.**
+6. ~~Local delivery fee = R150~~ — replaced by distance-based delivery (see §1).
 7. **Bestsellers / featured flags:** SM3, SM6, SM8, Island Face (SM5). (The homepage
    Featured section was later removed, but flags remain for future use.)
 8. Nav label **"Shop" → "Range"** (route stays `/shop`; page heading "Our range").
@@ -256,7 +258,7 @@ indoor/outdoor, drainage holes).
   selector, live subtotal/total; header badge count.
 - **WhatsApp checkout:** form (name, phone, optional email, delivery, conditional
   address) → builds a pre-filled `wa.me/27796806971` message → opens it → confirmation
-  screen with generated order ref (EE-YYMMDD-XXXX) + EFT details (from env) + clears
+  screen with generated order ref (EE-YYMMDD-XXXX) + Payment details card (from `src/config.ts`) + clears
   cart. Verified end-to-end.
 - **Gallery:** masonry + lightbox, CMS-editable (6 lifestyle photos seeded).
 - **Contact:** enquiry form (Formspree via `PUBLIC_FORMSPREE_ID`, WhatsApp/email
@@ -282,11 +284,10 @@ indoor/outdoor, drainage holes).
   documents them). All PUBLIC_* are optional and OFF unless set:
   | Var | Purpose |
   |-----|---------|
-  | `EFT_BANK`, `EFT_ACCOUNT_NUMBER`, `EFT_BRANCH_CODE`, `EFT_ACCOUNT_NAME` | EFT shown ONLY on confirmation screen |
-  | `PUBLIC_FORMSPREE_ID` | enables Contact enquiry form |
+| `PUBLIC_FORMSPREE_ID` | enables Contact enquiry form |
   | `PUBLIC_GSC_VERIFICATION` | Google Search Console HTML-tag verification |
   | `PUBLIC_CF_ANALYTICS_TOKEN` | Cloudflare Web Analytics (cookieless) |
-  Known EFT values: Capitec / 1053935080 / 450105 / Earthecho Designs.
+  Bank details are not env vars: see `payment` in `src/config.ts`.
 
 ---
 
@@ -310,7 +311,7 @@ Two options, both edit the same content collections (products + gallery):
 ## 11. OUTSTANDING / NEXT STEPS
 
 1. **Deploy to Vercel** (owner): Add New → Project → import Khulani0/Earthecho →
-   framework auto = Astro → add the 4 `EFT_*` env vars → Deploy. Branch is already the
+   framework auto = Astro → Deploy. Branch is already the
    default, so it deploys as-is. Free Hobby plan; ignore credit-card/Pro prompts.
 2. **Buy `.co.za` domain at Afrihost**, add it in Vercel → Settings → Domains, copy
    the DNS records into Afrihost. HTTPS automatic. Then update `site` in

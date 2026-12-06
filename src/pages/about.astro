@@ -26,9 +26,9 @@ import { business, contacts, whatsappLink } from '../config';
         {business.address.region}, {business.address.country}
       </address>
       <p class="visit-contact">
-        Marketing &amp; orders: {contacts.ordersName},
+        Marketing &amp; orders: {contacts.ordersName},{' '}
         <a href={whatsappLink()}>{contacts.ordersPhoneDisplay}</a><br />
-        Production: {contacts.productionName},
+        Production: {contacts.productionName},{' '}
         <a href={`tel:+${contacts.productionNumber}`}>{contacts.productionPhoneDisplay}</a>
       </p>
       <TrustBadges />

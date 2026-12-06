@@ -28,14 +28,15 @@ business and design brief; this file is the short, binding version.
 3. Report honestly: what you checked, what you didn't, and anything that failed.
 
 ## Secrets and private details — never commit them
-- **Never commit secrets or bank details**: no account numbers, branch codes, API
-  keys, tokens or `.env` files — not in code, docs, examples, comments or commit
-  messages. The GitHub repo is **public**.
-- Placeholder values only in `.env.example` (e.g. `EFT_ACCOUNT_NUMBER=`).
-- Remember the site is static: any environment variable used in a page is **baked
-  into public HTML at build time**. "Hidden until the order is placed" is not private.
-- Don't add new personal phone numbers or names to docs; public contact details belong
-  only in `src/config.ts`.
+- **Never commit secrets**: no API keys, tokens, passwords or `.env` files. The
+  GitHub repo is **public**.
+- **Bank (EFT) details are the one exception.** The owner decided to show them
+  publicly on the order-confirmation screen. They live **only** in `src/config.ts`
+  (the `payment` block): not in env vars, `.env.example`, docs or commit messages.
+- The site is static: any environment variable used in a page is **baked into public
+  HTML at build time**, so never use env vars for anything that must stay private.
+- Business details (address, phones, delivery options, bank details) belong only in
+  `src/config.ts`, never copied into other files.
 
 ## Git
 - Working branch: `claude/quirky-galileo-uu0vpe` (the repo's default branch).

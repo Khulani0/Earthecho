@@ -25,8 +25,8 @@ every push to GitHub.
 
 ## Where things live
 
-- `src/config.ts` — business details, contacts, WhatsApp number, delivery fee, trust badges. **Edit public settings here.**
-- `.env.example` — private values (EFT bank details, form key). Copy to `.env`; set the same in Vercel.
+- `src/config.ts` — business details, contacts, WhatsApp number, bank (EFT) details, delivery options, trust badges. **Edit public settings here.**
+- `.env.example` — optional settings (form key, analytics). Copy to `.env`; set the same on the host. Bank details are in `src/config.ts`, not here.
 - `src/styles/tokens.css` — design tokens (colours, fonts, spacing).
 - `src/layouts/BaseLayout.astro` — page shell, SEO/OG meta, fonts.
 - `src/components/` — Header, Footer, WhatsApp button, trust badges.
@@ -38,7 +38,7 @@ every push to GitHub.
 - **Phase 0 — Skeleton** ✅ Astro project, design tokens, header/footer shell, placeholder pages.
 - **Phase 1 — Catalogue** — `products` content collection + 22 seeded products + shop grid & product pages.
 - **Phase 2 — Cart** — client-side cart, quantities, delivery options.
-- **Phase 3 — WhatsApp checkout** — checkout form, WhatsApp handoff, confirmation with EFT details.
+- **Phase 3 — WhatsApp checkout** — checkout form, WhatsApp handoff, confirmation with payment details.
 - **Phase 4 — Owner admin** — Git-based CMS wired to the products collection.
 - **Phase 5 — Contact form + SEO + performance**.
 - **Phase 6 — Domain** — point the `.co.za` domain at Vercel.

@@ -1,7 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { deliveryOptions, deliveryFeeNotice, contacts, business } from '../config';
-import { eft, hasEft } from '../lib/eft';
+import {
+  deliveryOptions,
+  deliveryFeeNotice,
+  contacts,
+  payment,
+  whatsappLink,
+} from '../config';
 ---
 
 <BaseLayout
@@ -10,9 +15,14 @@ import { eft, hasEft } from '../lib/eft';
 >
   <section class="section">
     <div class="container container-narrow">
+      <!-- The ONE main heading for this page. Its text changes after an order. -->
+      <div class="page-head" id="page-head">
+        <span class="confirm-tick" id="confirm-tick" aria-hidden="true" hidden>✓</span>
+        <h1 id="page-title">Checkout</h1>
+      </div>
+
       <!-- ===== Checkout form ===== -->
       <div id="checkout-view">
-        <h1>Checkout</h1>
         <p class="lead">
           Fill in your details and we'll send your order straight to us on
           WhatsApp. We confirm your order, and the delivery fee if you choose
@@ -95,8 +105,6 @@ import { eft, hasEft } from '../lib/eft';
       <!-- ===== Confirmation (revealed after order) ===== -->
       <div id="confirm-view" hidden>
         <div class="confirm-card">
-          <span class="confirm-tick" aria-hidden="true">✓</span>
-          <h1>Order sent!</h1>
           <p>
             Your WhatsApp should have opened with the order ready to send. If it
             didn't, tap the button below.
@@ -125,44 +133,67 @@ import { eft, hasEft } from '../lib/eft';
             </ol>
           </div>
 
-          <div class="eft">
-            <h2>Payment (EFT)</h2>
-            {
-              hasEft ? (
-                <dl class="eft-details">
-                  <div>
-                    <dt>Bank</dt>
-                    <dd>{eft.bank}</dd>
-                  </div>
-                  <div>
-                    <dt>Account name</dt>
-                    <dd>{eft.accountName ?? business.name}</dd>
-                  </div>
-                  <div>
-                    <dt>Account number</dt>
-                    <dd>{eft.accountNumber}</dd>
-                  </div>
-                  <div>
-                    <dt>Branch code</dt>
-                    <dd>{eft.branchCode}</dd>
-                  </div>
-                  <div>
-                    <dt>Reference</dt>
-                    <dd><span id="eft-ref" /></dd>
-                  </div>
-                </dl>
-              ) : (
-                <p class="eft-fallback">
-                  We'll send our EFT banking details to you on WhatsApp when we
-                  confirm your order.
-                </p>
-              )
-            }
-            <p class="eft-note">
-              Please only pay once we've confirmed your order and the final
-              total. Use your order reference as the payment reference.
+          <section class="pay-card" aria-labelledby="pay-title">
+            <header class="pay-head">
+              <h2 id="pay-title">Payment details</h2>
+              <span class="pay-badge">EFT</span>
+            </header>
+
+            <dl class="pay-list">
+              <div class="pay-row">
+                <dt>Bank</dt>
+                <dd>{payment.bank}</dd>
+              </div>
+              <div class="pay-row">
+                <dt>Account name</dt>
+                <dd>{payment.accountName}</dd>
+              </div>
+              <div class="pay-row">
+                <dt>Account type</dt>
+                <dd>{payment.accountType}</dd>
+              </div>
+              <div class="pay-row">
+                <dt>Account number</dt>
+                <dd>
+                  <span class="pay-value" id="pay-account">{payment.accountNumber}</span>
+                  <button type="button" class="copy-btn" data-copy="pay-account" aria-label="Copy account number">Copy</button>
+                </dd>
+              </div>
+              <div class="pay-row">
+                <dt>Branch code</dt>
+                <dd>{payment.branchCode}</dd>
+              </div>
+              <div class="pay-row pay-row-ref">
+                <dt>Payment reference</dt>
+                <dd>
+                  <span class="pay-value" id="pay-ref"></span>
+                  <button type="button" class="copy-btn" data-copy="pay-ref" aria-label="Copy payment reference">Copy</button>
+                </dd>
+              </div>
+            </dl>
+
+            <ol class="pay-steps">
+              <li>
+                Make your EFT payment and use your <strong>order reference</strong>{' '}
+                as the payment reference, so we can match it to your order.
+              </li>
+              <li>
+                Send your proof of payment to us on{' '}
+                <a href={whatsappLink()}>WhatsApp ({contacts.ordersPhoneDisplay})</a>.
+              </li>
+              <li>
+                Your order is confirmed once the payment reflects in our account.
+              </li>
+            </ol>
+            <p class="pay-note">
+              Please pay only after we have confirmed your final total on
+              WhatsApp. For delivery orders, that includes the delivery fee.
             </p>
-          </div>
+            <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+            <button type="button" class="btn btn-outline pay-print" id="print-btn">
+              Print payment details
+            </button>
+          </section>
 
           <a class="btn btn-outline btn-block" href="/shop" id="new-order"
             >Start a new order</a
@@ -327,8 +358,11 @@ import { eft, hasEft } from '../lib/eft';
 
     // Confirmation screen
     document.getElementById('order-ref')!.textContent = ref;
-    const eftRef = document.getElementById('eft-ref');
-    if (eftRef) eftRef.textContent = ref;
+    document.getElementById('pay-ref')!.textContent = ref;
+    document.getElementById('page-title')!.textContent = 'Order sent!';
+    document.getElementById('page-head')!.classList.add('is-done');
+    document.getElementById('confirm-tick')!.hidden = false;
+    document.title = 'Order sent! · Earthecho Designs';
     (document.getElementById('wa-fallback') as HTMLAnchorElement).href = waUrl;
 
     clearCart();
@@ -343,6 +377,51 @@ import { eft, hasEft } from '../lib/eft';
   }
 
   document.getElementById('new-order')?.addEventListener('click', clearCart);
+
+  // --- Copy buttons (account number, payment reference) ---
+  const copyStatus = document.getElementById('copy-status')!;
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fallback for older browsers / non-secure pages.
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      ta.remove();
+      return ok;
+    }
+  }
+  document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const source = document.getElementById(btn.dataset.copy!);
+      const text = source?.textContent?.trim() ?? '';
+      const label = btn.getAttribute('aria-label')!.replace('Copy ', '');
+      const ok = text ? await copyText(text) : false;
+      copyStatus.textContent = ok
+        ? `Copied ${label}.`
+        : `Could not copy automatically. Please select and copy the ${label} by hand.`;
+      if (ok) {
+        btn.textContent = 'Copied';
+        btn.classList.add('is-copied');
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('is-copied');
+        }, 2000);
+      }
+    });
+  });
+  document.getElementById('print-btn')?.addEventListener('click', () => window.print());
 
   renderReview();
   toggleAddress();
@@ -488,15 +567,13 @@ import { eft, hasEft } from '../lib/eft';
   .order-ref {
     font-size: var(--text-lg);
   }
-  .next-steps,
-  .eft {
+  .next-steps {
     text-align: left;
     margin-top: var(--space-8);
     padding-top: var(--space-6);
     border-top: 1px solid var(--border-soft);
   }
-  .next-steps h2,
-  .eft h2 {
+  .next-steps h2 {
     font-size: var(--text-lg);
   }
   .next-steps ol {
@@ -506,30 +583,193 @@ import { eft, hasEft } from '../lib/eft';
   .next-steps li {
     margin-bottom: var(--space-2);
   }
-  .eft-details {
-    display: grid;
-    gap: var(--space-2);
-    background: var(--color-paper);
-    border-radius: var(--radius-sm);
-    padding: var(--space-4);
+  .page-head {
+    margin-bottom: var(--space-2);
   }
-  .eft-details div {
+  .page-head.is-done {
+    text-align: center;
+  }
+  .page-head .confirm-tick {
+    margin-bottom: var(--space-3);
+  }
+
+  /* ---- Payment details card ---- */
+  .pay-card {
+    text-align: left;
+    margin-top: var(--space-8);
+    background: var(--color-white);
+    border: 1px solid var(--color-botanical);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .pay-head {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-3);
+    background: var(--color-botanical);
+    color: var(--color-white);
+    padding: var(--space-3) var(--space-6);
   }
-  .eft-details dt {
-    color: var(--text-muted);
+  .pay-head h2 {
+    color: var(--color-white);
+    font-size: var(--text-lg);
     margin: 0;
   }
-  .eft-details dd {
+  .pay-badge {
+    font-size: var(--text-xs);
+    letter-spacing: 0.12em;
+    border: 1px solid color-mix(in srgb, var(--color-white) 55%, transparent);
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+  }
+  .pay-list {
+    margin: 0;
+    padding: var(--space-2) var(--space-6);
+  }
+  .pay-row {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .pay-row:last-child {
+    border-bottom: none;
+  }
+  .pay-row dt {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    margin: 0;
+  }
+  .pay-row dd {
     margin: 0;
     font-weight: 600;
-    text-align: right;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
   }
-  .eft-note {
+  .pay-value {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+  }
+  .pay-row-ref {
+    background: color-mix(in srgb, var(--color-botanical) 6%, transparent);
+    margin-inline: calc(var(--space-6) * -1);
+    padding-inline: var(--space-6);
+  }
+  .copy-btn {
+    flex: none;
+    min-width: 4.5rem;
+    min-height: 2.25rem;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-botanical);
+    background: var(--color-white);
+    border: 1px solid var(--color-botanical);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .copy-btn:hover,
+  .copy-btn.is-copied {
+    background: var(--color-botanical);
+    color: var(--color-white);
+  }
+  .pay-steps {
+    margin: 0;
+    padding: var(--space-4) var(--space-6) 0 calc(var(--space-6) + 1.2rem);
+    border-top: 1px solid var(--border-soft);
+    font-size: var(--text-sm);
+  }
+  .pay-steps li {
+    margin-bottom: var(--space-2);
+  }
+  .pay-note {
     font-size: var(--text-sm);
     color: var(--text-muted);
-    margin-top: var(--space-3);
+    margin: 0;
+    padding: var(--space-2) var(--space-6) 0;
+  }
+  .copy-status {
+    min-height: 1.4em;
+    margin: var(--space-2) 0 0;
+    padding-inline: var(--space-6);
+    font-size: var(--text-sm);
+    color: var(--color-botanical);
+  }
+  .pay-print {
+    display: flex;
+    margin: var(--space-2) var(--space-6) var(--space-6);
+    width: calc(100% - var(--space-6) * 2);
+  }
+  @media (max-width: 560px) {
+    .confirm-card {
+      padding: var(--space-8) var(--space-4);
+    }
+    .pay-row {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+    .pay-list,
+    .pay-steps,
+    .pay-note,
+    .copy-status {
+      padding-inline: var(--space-4);
+    }
+    .pay-steps {
+      padding-left: calc(var(--space-4) + 1.2rem);
+    }
+    .pay-row-ref {
+      margin-inline: calc(var(--space-4) * -1);
+      padding-inline: var(--space-4);
+    }
+    .pay-head {
+      padding-inline: var(--space-4);
+    }
+    .pay-print {
+      margin-inline: var(--space-4);
+      width: calc(100% - var(--space-4) * 2);
+    }
+  }
+
+  /* ---- Print: only the confirmation, no site chrome or buttons ---- */
+  @media print {
+    :global(.site-header),
+    :global(.site-footer),
+    :global(.wa-fab),
+    :global(.cookie-notice),
+    :global(.visually-hidden),
+    #checkout-view,
+    #wa-fallback,
+    #new-order,
+    .copy-btn,
+    .pay-print,
+    .copy-status,
+    .next-steps {
+      display: none !important;
+    }
+    .confirm-card {
+      border: none;
+      padding: 0;
+    }
+    .pay-card {
+      break-inside: avoid;
+      border-color: #000;
+    }
+    .pay-head {
+      background: none;
+      color: #000;
+      border-bottom: 1px solid #000;
+    }
+    .pay-head h2 {
+      color: #000;
+    }
+    .pay-row-ref {
+      background: none;
+    }
   }
 </style>
