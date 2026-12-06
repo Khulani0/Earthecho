@@ -9,7 +9,9 @@ import ReviewsSection from '../components/ReviewsSection.astro';
 import SocialBand from '../components/SocialBand.astro';
 import LocalBusinessSchema from '../components/LocalBusinessSchema.astro';
 import WebSiteSchema from '../components/WebSiteSchema.astro';
+import StyledTag from '../components/StyledTag.astro';
 import { resolveProductImage } from '../lib/productImages';
+import { isStyled, styledFiles } from '../lib/styled';
 import {
   aboutStory,
   business,
@@ -22,6 +24,9 @@ import {
 import heroPhoto from '../assets/gallery/garden-2.jpg';
 // Story band photo.
 import storyPhoto from '../assets/gallery/garden-3.jpg';
+
+const styled = await styledFiles();
+const heroStyled = isStyled(styled, 'garden-2.jpg');
 
 // --- Hero image: modern formats in several sizes, preloaded for speed ---
 const heroWidths = [480, 760, 1000, 1200];
@@ -111,11 +116,12 @@ const steps = [
         src={heroJpg.src}
         width={heroPhoto.width}
         height={heroPhoto.height}
-        alt="Island Face concrete planter filled with flowers in a garden"
+        alt={`Island Face concrete planter filled with flowers${heroStyled ? ", a styled image" : ""}`}
         fetchpriority="high"
         decoding="async"
       />
     </picture>
+    {heroStyled && <StyledTag corner="top-right" />}
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="container hero-inner">
       <p class="eyebrow hero-eyebrow">Handcrafted in {business.address.suburb}, {business.location}</p>
@@ -233,6 +239,7 @@ const steps = [
           gallery.map((g) => (
             <span class="gt-item">
               <Image src={g.asset!} alt="" widths={[300, 480, 640]} sizes="(min-width: 900px) 380px, 50vw" />
+              {g.imageType === 'Styled image' && <StyledTag />}
             </span>
           ))
         }
@@ -557,6 +564,7 @@ const steps = [
     }
   }
   .gt-item {
+    position: relative;
     display: block;
     aspect-ratio: 1 / 1;
     border-radius: var(--radius);

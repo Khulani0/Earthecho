@@ -7,6 +7,9 @@ import LocalBusinessSchema from '../components/LocalBusinessSchema.astro';
 import { resolveProductImage } from '../lib/productImages';
 import { aboutProcessPhotos, aboutStory, business, contacts, mapsLink, whatsappLink } from '../config';
 import storyPhoto from '../assets/gallery/garden-6.jpg';
+import StyledTag from '../components/StyledTag.astro';
+import { isStyled, styledFiles } from '../lib/styled';
+const storyStyled = isStyled(await styledFiles(), 'garden-6.jpg');
 
 // Process photos stay hidden until real ones are listed in src/config.ts.
 const process = aboutProcessPhotos
@@ -37,6 +40,7 @@ const process = aboutProcessPhotos
           sizes="(min-width: 960px) 440px, 100vw"
           loading="eager"
         />
+        {storyStyled && <StyledTag />}
       </div>
     </div>
   </section>
@@ -108,7 +112,12 @@ const process = aboutProcessPhotos
   .about-story :global(.designer) {
     margin-top: var(--space-8);
   }
+  .visit-band p a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   .about-photo {
+    position: relative;
     border-radius: var(--radius-lg);
     overflow: hidden;
     aspect-ratio: 4 / 5;

@@ -3,8 +3,11 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import { resolveProductImage } from '../lib/productImages';
 import { productCategories } from '../config';
+import StyledTag from './StyledTag.astro';
+import { isStyled, styledFiles } from '../lib/styled';
 
 const products = await getCollection('products');
+const styled = await styledFiles();
 
 /**
  * Lifestyle photo per category, only where a gallery photo really shows a
@@ -35,6 +38,7 @@ const tiles = productCategories.map((category) => {
     asset: lifestyleAsset ?? (rep ? resolveProductImage(rep.data.image) : undefined),
     alt: lifestyleAsset ? photo.alt : rep ? rep.data.name : '',
     isProduct: !lifestyleAsset,
+    styled: Boolean(lifestyleAsset) && isStyled(styled, photo.file),
   };
 });
 ---
@@ -59,6 +63,7 @@ const tiles = productCategories.map((category) => {
                     sizes="(min-width: 1000px) 280px, (min-width: 720px) 45vw, 50vw"
                   />
                 )}
+                {t.styled && <StyledTag corner="top-right" />}
               </div>
               <div class="cat-label">
                 <span class="cat-name">{t.category}</span>

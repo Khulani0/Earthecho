@@ -1,0 +1,34 @@
+---
+// A small label for pictures that are styled images, not photographs.
+interface Props {
+  /** Where it sits inside its (positioned) parent. */
+  corner?: 'top-right' | 'bottom-left';
+}
+const { corner = 'bottom-left' } = Astro.props;
+---
+
+<span class:list={['styled-tag', corner]}>Styled image</span>
+
+<style>
+  .styled-tag {
+    position: absolute;
+    z-index: 3;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(22, 36, 29, 0.78);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+    pointer-events: none;
+  }
+  .bottom-left {
+    left: 10px;
+    bottom: 10px;
+  }
+  .top-right {
+    right: 14px;
+    top: 14px;
+  }
+</style>
