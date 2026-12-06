@@ -12,7 +12,7 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="footer-col">
-      <h4 class="footer-heading">Visit &amp; Contact</h4>
+      <h2 class="footer-heading">Visit and contact</h2>
       <address class="footer-address">
         {a.street}<br />
         {a.suburb}, {a.city}<br />
@@ -22,15 +22,15 @@ const year = new Date().getFullYear();
         <a href={`mailto:${business.email}`}>{business.email}</a>
       </p>
       <p>
-        Orders &amp; WhatsApp — {contacts.ordersName}:{' '}
+        Orders and WhatsApp: {contacts.ordersName},{' '}
         <a href={`tel:+${contacts.whatsappNumber}`}>{contacts.ordersPhoneDisplay}</a><br />
-        Production — {contacts.productionName}:{' '}
+        Production: {contacts.productionName},{' '}
         <a href={`tel:+${contacts.productionNumber}`}>{contacts.productionPhoneDisplay}</a>
       </p>
     </div>
 
     <div class="footer-col">
-      <h4 class="footer-heading">Explore</h4>
+      <h2 class="footer-heading">Explore</h2>
       <nav class="footer-nav" aria-label="Footer">
         <a href="/shop">Range</a>
         <a href="/gallery">Gallery</a>
@@ -61,7 +61,9 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer {
-    margin-top: var(--space-24);
+    /* No gap above the footer: a margin here showed as a blank white band
+       under tinted sections. Each page's last section carries its own padding. */
+    margin-top: 0;
     background: var(--color-botanical);
     color: color-mix(in srgb, var(--color-white) 88%, transparent);
   }
@@ -90,6 +92,8 @@ const year = new Date().getFullYear();
     text-transform: uppercase;
     letter-spacing: 0.12em;
     font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.4;
     margin-bottom: var(--space-3);
   }
   .footer-address {

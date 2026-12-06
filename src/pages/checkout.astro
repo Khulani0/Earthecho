@@ -12,7 +12,7 @@ import {
 <BaseLayout
   title="Checkout"
   noindex
-  description="Complete your Earthecho order — we finalise delivery and payment with you on WhatsApp."
+  description="Complete your Earthecho order. We finalise delivery and payment with you on WhatsApp."
 >
   <section class="section">
     <div class="container container-narrow">
@@ -319,7 +319,7 @@ import {
         ? `${rand(sub)} + delivery fee (to be confirmed)`
         : rand(sub + opt.fee);
 
-    let msg = `New order — Earthecho Designs\nRef: ${ref}\n\n`;
+    let msg = `New order: Earthecho Designs\nRef: ${ref}\n\n`;
     msg += lines.join('\n');
     msg += `\n\nSubtotal: ${rand(sub)}\nDelivery: ${deliveryLine}\nTotal: ${total}\n\n`;
     msg += `Name: ${name}\nPhone: ${phone}`;
@@ -483,7 +483,7 @@ import {
     color: var(--text-muted);
     font-size: var(--text-sm);
   }
-  .field input,
+  .field input:not([type='radio']),
   .field textarea {
     width: 100%;
     padding: 0.7rem 0.85rem;
@@ -494,7 +494,7 @@ import {
     background: var(--surface);
     color: var(--text);
   }
-  .field input:focus,
+  .field input:not([type='radio']):focus,
   .field textarea:focus {
     outline: 2px solid var(--color-botanical);
     outline-offset: 1px;
@@ -517,6 +517,22 @@ import {
     border-color: var(--color-botanical);
     background: color-mix(in srgb, var(--color-botanical) 5%, transparent);
   }
+  /* The general .field label / input rules made the option a block and
+     stretched the radio into a long oval. Keep it a normal round radio,
+     left of its label. */
+  .field .delivery-opt {
+    display: flex;
+    align-items: flex-start;
+    font-weight: 400;
+  }
+  .delivery-opt input[type='radio'] {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0.1rem 0 0;
+    padding: 0;
+    accent-color: var(--color-botanical);
+  }
   .delivery-label {
     display: block;
     font-weight: 600;
@@ -528,7 +544,7 @@ import {
     color: var(--text-muted);
   }
   .err {
-    color: var(--accent);
+    color: var(--color-terracotta-deep);
     font-weight: 600;
     background: color-mix(in srgb, var(--accent) 10%, transparent);
     padding: var(--space-3);

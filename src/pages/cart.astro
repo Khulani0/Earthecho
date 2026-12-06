@@ -303,7 +303,7 @@ import { deliveryOptions, deliveryFeeNotice } from '../config';
     text-decoration: underline;
   }
   :global(.remove:hover) {
-    color: var(--accent);
+    color: var(--color-terracotta-deep);
   }
   .cart-summary {
     background: var(--surface);
@@ -328,6 +328,7 @@ import { deliveryOptions, deliveryFeeNotice } from '../config';
   }
   .delivery-opt {
     display: flex;
+    align-items: flex-start;
     gap: var(--space-3);
     padding: var(--space-3);
     border: 1px solid var(--border-soft);
@@ -339,8 +340,13 @@ import { deliveryOptions, deliveryFeeNotice } from '../config';
     border-color: var(--color-botanical);
     background: color-mix(in srgb, var(--color-botanical) 5%, transparent);
   }
-  .delivery-opt input {
-    margin-top: 0.25rem;
+  .delivery-opt input[type='radio'] {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0.1rem 0 0;
+    padding: 0;
+    accent-color: var(--color-botanical);
   }
   .delivery-label {
     display: block;
