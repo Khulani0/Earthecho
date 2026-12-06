@@ -85,7 +85,7 @@
 ### Commands
 ```
 npm install
-npm run build      # must pass; 32 pages (31 visitor pages + 404)
+npm run build      # must pass; 33 pages (31 visitor pages + 404 + unlisted draft /logo-preview; 32 once it is removed)
 npm run preview    # build + wrangler dev (real Cloudflare headers) on :8787
 ```
 

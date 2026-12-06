@@ -1,0 +1,445 @@
+---
+/**
+ * Draft logo concepts for the owner to review.
+ * NOT linked from the site, NOT in the sitemap, and marked noindex.
+ * Delete this page (and src/assets/logo-concepts) once a logo is chosen.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const files = import.meta.glob('../assets/logo-concepts/*/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+/** Inline SVG text for a concept file, without fixed pixel sizes so CSS can size it. */
+function art(folder: string, name: string, recolour?: Record<string, string>): string {
+  let s = files[`../assets/logo-concepts/${folder}/${name}.svg`] ?? '';
+  s = s.replace(/ width="[^"]*" height="[^"]*"/, '');
+  for (const [from, to] of Object.entries(recolour ?? {})) s = s.replaceAll(from, to);
+  return s;
+}
+
+const concepts = [
+  {
+    folder: 'concept-1-echo',
+    number: 1,
+    name: 'Echo',
+    idea: 'A bowl made of rings. Each ring echoes the one inside it, like ripples, and gets a little thinner as it moves outward. The terracotta half-disc is the earth in the bowl. The name is set in soft lowercase Fraunces.',
+    weak: 'It is abstract. Until the name sits beside it, the nested U shape could be read as a magnet or a rainbow. There is no plant in the mark.',
+  },
+  {
+    folder: 'concept-2-rise',
+    number: 2,
+    name: 'Rise',
+    idea: 'A solid cast block with a planting slot cut into it, and a sprout rising out of the slot. In the name, "Earth" is upright and "echo" leans in italic terracotta, as if it were the echo of the first word.',
+    weak: 'It is the most literal, and a plant in a pot is the most common idea in the garden trade. The stem and slot are very small at tab size, and the terracotta turns into a plain shape in one colour.',
+  },
+  {
+    folder: 'concept-3-rib-e',
+    number: 3,
+    name: 'Rib E',
+    idea: 'An E cast from five ribs: flat on the spine side like the face of a mould, soft and rounded on the open ends. The name is in wide carved-style capitals, like lettering pressed into a cast.',
+    weak: 'It is the weakest at 16 pixels, where the fine ribs start to blur into a block. An initial letter also says "E" rather than "garden", so it relies on the name next to it.',
+  },
+];
+
+const tabs = [16, 24, 32, 48];
+---
+
+<BaseLayout
+  title="Logo preview"
+  fullTitle="Logo preview (draft) | Earthecho Designs"
+  description="Draft logo concepts for Earthecho Designs."
+  noindex
+>
+  <section class="section lp-head">
+    <div class="container">
+      <p class="eyebrow">Draft, not public</p>
+      <h1>Logo concepts</h1>
+      <p class="lp-lead">
+        Three different ideas for the Earthecho Designs logo. Each is shown on white,
+        stone and green, in the website header, at tab-icon size, and as a one-colour
+        stamp or mould mark. This page is not linked from the site and is hidden from
+        Google. The real header has not been changed.
+      </p>
+      <nav class="lp-jump" aria-label="Jump to a concept">
+        {concepts.map((c) => <a href={`#c${c.number}`}>{c.number}. {c.name}</a>)}
+      </nav>
+    </div>
+  </section>
+
+  {
+    concepts.map((c) => (
+      <section class="lp-concept" id={`c${c.number}`} aria-labelledby={`t${c.number}`}>
+        <div class="container">
+          <h2 id={`t${c.number}`}>
+            <span class="lp-num">{c.number}</span> {c.name}
+          </h2>
+          <p class="lp-idea">{c.idea}</p>
+          <p class="lp-weak"><strong>Weak point:</strong> {c.weak}</p>
+
+          <h3 class="lp-h3">On white, stone and green</h3>
+          <div class="lp-bgs">
+            <div class="lp-panel lp-white">
+              <p class="lp-cap">White: full colour</p>
+              <div class="lp-row">
+                <div class="lp-h" set:html={art(c.folder, 'horizontal')} />
+                <div class="lp-s" set:html={art(c.folder, 'stacked')} />
+                <div class="lp-m" set:html={art(c.folder, 'mark')} />
+              </div>
+            </div>
+            <div class="lp-panel lp-stone">
+              <p class="lp-cap">Stone: one colour</p>
+              <div class="lp-row">
+                <div class="lp-h" set:html={art(c.folder, 'one-colour-horizontal')} />
+                <div class="lp-s" set:html={art(c.folder, 'one-colour-stacked')} />
+                <div class="lp-m" set:html={art(c.folder, 'one-colour-mark')} />
+              </div>
+            </div>
+            <div class="lp-panel lp-green">
+              <p class="lp-cap">Green: white</p>
+              <div class="lp-row">
+                <div class="lp-h" set:html={art(c.folder, 'white-on-green-horizontal')} />
+                <div class="lp-s" set:html={art(c.folder, 'white-on-green-stacked')} />
+                <div class="lp-m" set:html={art(c.folder, 'white-on-green-mark')} />
+              </div>
+            </div>
+          </div>
+
+          <h3 class="lp-h3">In the website header</h3>
+          <div class="lp-header" aria-hidden="true">
+            <div class="lp-header-logo" set:html={art(c.folder, 'horizontal')} />
+            <span class="lp-header-nav">
+              <span class="on">Home</span><span>Range</span><span>Gallery</span><span>About</span><span>Contact</span>
+            </span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2E4A3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+          </div>
+          <div class="lp-header lp-header-phone" aria-hidden="true">
+            <div class="lp-header-mark" set:html={art(c.folder, 'mark')} />
+            <span class="lp-header-nav"><span class="on">Home</span><span>Range</span><span>Gallery</span><span>About</span><span>Contact</span></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#2E4A3D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+          </div>
+          <p class="lp-note">Top: desktop header. Bottom: phone header, where only the mark is shown beside the menu.</p>
+
+          <h3 class="lp-h3">At tab-icon (favicon) size</h3>
+          <div class="lp-fav">
+            <div class="lp-tabs">
+              <div class="lp-tab lp-tab-light">
+                <span class="lp-tab-icon" set:html={art(c.folder, 'favicon')} />
+                <span>Earthecho Designs</span>
+              </div>
+              <div class="lp-tab lp-tab-dark">
+                <span class="lp-tab-icon" set:html={art(c.folder, 'favicon')} />
+                <span>Earthecho Designs</span>
+              </div>
+            </div>
+            <div class="lp-sizes">
+              {tabs.map((px) => (
+                <figure>
+                  <div class="lp-px" style={`width:${px}px;height:${px}px`} set:html={art(c.folder, 'favicon')} />
+                  <figcaption>{px} px</figcaption>
+                </figure>
+              ))}
+              <figure>
+                <div class="lp-px" style="width:24px;height:24px" set:html={art(c.folder, 'mark')} />
+                <figcaption>Mark alone, 24 px</figcaption>
+              </figure>
+            </div>
+          </div>
+          <p class="lp-note">
+            The tab icon is a green tile with a white mark, because a dark green mark on its
+            own disappears on dark browser tabs. It uses a slightly heavier cut of the mark so the
+            lines hold up at 16 pixels.
+          </p>
+
+          <h3 class="lp-h3">As a stamp or mould mark (one colour)</h3>
+          <div class="lp-stamps">
+            <div class="lp-mould">
+              <div class="lp-stamp-art" set:html={art(c.folder, 'one-colour-mark', { '#2E4A3D': '#9A9184' })} />
+              <p>Pressed into a cast</p>
+            </div>
+            <div class="lp-ink">
+              <div class="lp-stamp-art" set:html={art(c.folder, 'one-colour-stacked')} />
+              <p>Ink stamp</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<style>
+  .lp-head {
+    padding-bottom: var(--space-8);
+  }
+  .lp-lead {
+    max-width: 62ch;
+    font-size: var(--text-lg);
+  }
+  .lp-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+  .lp-jump a {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.4rem 1rem;
+    font-weight: 600;
+  }
+  .lp-concept {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    border-top: 1px solid var(--border);
+  }
+  .lp-concept h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .lp-num {
+    display: inline-grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--color-botanical);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+  .lp-idea {
+    max-width: 68ch;
+    font-size: var(--text-lg);
+  }
+  .lp-weak {
+    max-width: 68ch;
+    color: var(--text-muted);
+  }
+  .lp-h3 {
+    font-size: var(--text-lg);
+    margin: var(--space-12) 0 var(--space-4);
+  }
+  .lp-note {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    max-width: 68ch;
+    margin-top: var(--space-3);
+  }
+
+  /* Backgrounds */
+  .lp-bgs {
+    display: grid;
+    gap: var(--space-4);
+  }
+  @media (min-width: 1000px) {
+    .lp-bgs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .lp-panel {
+    border-radius: var(--radius);
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    min-width: 0;
+  }
+  .lp-white {
+    background: #fff;
+  }
+  .lp-stone {
+    background: var(--color-stone);
+    border-color: var(--color-stone);
+  }
+  .lp-green {
+    background: var(--color-botanical);
+    border-color: var(--color-botanical);
+  }
+  .lp-cap {
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    margin-bottom: var(--space-4);
+  }
+  .lp-stone .lp-cap {
+    color: var(--color-botanical);
+  }
+  .lp-green .lp-cap {
+    color: #fff;
+  }
+  .lp-row {
+    display: grid;
+    gap: var(--space-6);
+    justify-items: start;
+  }
+  .lp-row :global(svg),
+  .lp-header-logo :global(svg),
+  .lp-header-mark :global(svg),
+  .lp-tab-icon :global(svg),
+  .lp-px :global(svg),
+  .lp-stamp-art :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .lp-h {
+    width: min(100%, 340px);
+  }
+  .lp-s {
+    width: min(100%, 220px);
+  }
+  .lp-m {
+    width: 110px;
+  }
+
+  /* Header mock-ups */
+  .lp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    height: var(--header-height);
+    padding-inline: var(--space-6);
+    background: #fff;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 6px 24px rgba(35, 36, 31, 0.06);
+    overflow: hidden;
+  }
+  .lp-header-logo {
+    flex: none;
+    width: 190px;
+  }
+  .lp-header-nav {
+    display: flex;
+    gap: var(--space-6);
+    margin-inline: auto;
+    font-weight: 500;
+    font-size: var(--text-base);
+  }
+  .lp-header-nav .on {
+    color: var(--color-botanical);
+    border-bottom: 2px solid var(--accent);
+  }
+  .lp-header-phone {
+    width: 360px;
+    max-width: 100%;
+    margin-top: var(--space-4);
+    padding-inline: var(--space-4);
+    gap: var(--space-2);
+  }
+  .lp-header-mark {
+    flex: none;
+    width: 34px;
+  }
+  .lp-header-phone .lp-header-nav {
+    gap: var(--space-3);
+    font-size: 0.8125rem;
+  }
+  @media (max-width: 700px) {
+    .lp-header:not(.lp-header-phone) .lp-header-nav {
+      display: none;
+    }
+  }
+
+  /* Favicon */
+  .lp-fav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    align-items: flex-end;
+  }
+  .lp-tabs {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .lp-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 230px;
+    height: 36px;
+    padding-inline: 12px;
+    border-radius: 9px 9px 0 0;
+    font: 12px/1 system-ui, sans-serif;
+  }
+  .lp-tab-light {
+    background: #e9ecef;
+    color: #202124;
+  }
+  .lp-tab-dark {
+    background: #35363a;
+    color: #e8eaed;
+  }
+  .lp-tab-icon {
+    display: block;
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  .lp-sizes {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-6);
+  }
+  .lp-sizes figure {
+    margin: 0;
+    text-align: center;
+  }
+  .lp-sizes figcaption {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-top: var(--space-2);
+  }
+  .lp-px {
+    margin-inline: auto;
+  }
+
+  /* Stamps */
+  .lp-stamps {
+    display: grid;
+    gap: var(--space-4);
+  }
+  @media (min-width: 720px) {
+    .lp-stamps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .lp-mould,
+  .lp-ink {
+    border-radius: var(--radius);
+    padding: var(--space-8);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+  }
+  .lp-mould p,
+  .lp-ink p {
+    margin: 0;
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+  .lp-mould {
+    background: #b7aea1;
+    color: #5d564b;
+  }
+  .lp-mould .lp-stamp-art {
+    width: 150px;
+    filter: drop-shadow(0 1.5px 0 rgba(255, 255, 255, 0.6)) drop-shadow(0 -1px 0 rgba(60, 50, 40, 0.28));
+  }
+  .lp-ink {
+    background: #f4f0e8;
+    color: var(--text-muted);
+  }
+  .lp-ink .lp-stamp-art {
+    width: 190px;
+    transform: rotate(-3deg);
+    mix-blend-mode: multiply;
+    opacity: 0.88;
+  }
+</style>
