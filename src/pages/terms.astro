@@ -1,32 +1,61 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { business } from '../config';
+import { business, contacts, whatsappLink } from '../config';
+const a = business.address;
 ---
 
 <BaseLayout
-  title="Terms"
-  description="Simple terms of sale for Earthecho Designs."
+  title="Terms of sale"
+  description="Terms of sale for Earthecho Designs: how orders, prices, payment and delivery work, and your rights."
 >
   <section class="section">
     <div class="container container-narrow prose">
-      <h1>Terms</h1>
+      <h1>Terms of sale</h1>
+      <p class="updated">Last updated: 6 December 2026</p>
+
+      <h2>Who we are</h2>
       <p>
-        Prices are in South African Rand (ZAR). No VAT is charged. Because each
-        piece is handcrafted concrete, slight variations in colour and finish are
-        natural and part of the character.
+        {business.name}, {a.street}, {a.suburb}, {a.city}, {a.region}. WhatsApp{' '}
+        <a href={whatsappLink()}>{contacts.ordersPhoneDisplay}</a>. Email{' '}
+        <a href={`mailto:${business.email}`}>{business.email}</a>.
       </p>
+
+      <h2>Orders</h2>
       <p>
-        Orders are confirmed over WhatsApp, where we arrange collection or
-        delivery and payment. Collection from Soshanguve is free. The delivery
-        fee is calculated by distance and confirmed with you on WhatsApp before
-        you pay. The full terms of sale will be finalised in a later build
-        phase. Delivery, damage, faults and cancellations are explained on our
-        <a href="/delivery-and-returns">Delivery and returns</a> page.
+        You place an order by sending it to us on WhatsApp. Your order is confirmed
+        when we confirm it with you on WhatsApp.
       </p>
+
+      <h2>Prices and payment</h2>
       <p>
-        Questions? Email us at{' '}
-        <a href={`mailto:${business.email}`}>{business.email}</a>
+        Prices are in South African rand and no VAT is charged. Any delivery fee is
+        confirmed with you on WhatsApp before you pay. You pay by EFT using the bank
+        details shown after you place your order. We prepare and release your order
+        only once the payment shows in our bank account. A proof of payment screenshot
+        is not payment.
       </p>
+
+      <h2>Delivery, returns and refunds</h2>
+      <p>See our <a href="/delivery-and-returns">Delivery and returns</a> page.</p>
+
+      <h2>Handcrafted pieces</h2>
+      <p>
+        Each piece is handcrafted in concrete, so small differences in colour, texture
+        and tiny surface marks are normal.
+      </p>
+
+      <h2>Photographs</h2>
+      <p>
+        Some images on this site are styled images of our pieces in garden settings.
+        They are marked as styled images. Colours can look different on different
+        screens.
+      </p>
+
+      <h2>Your rights</h2>
+      <p>Nothing in these terms limits your rights under South African consumer law.</p>
+
+      <h2>Governing law</h2>
+      <p>South African law applies.</p>
     </div>
   </section>
 </BaseLayout>
@@ -34,5 +63,16 @@ import { business } from '../config';
 <style>
   .prose p {
     max-width: 65ch;
+  }
+  .prose h2 {
+    margin-top: var(--space-8);
+  }
+  .prose a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .updated {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
   }
 </style>
