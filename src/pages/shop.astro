@@ -2,17 +2,35 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { productCategories } from '../config';
+import { productCategories, business } from '../config';
 
 const products = (await getCollection('products')).sort(
   (a, b) => a.data.order - b.data.order,
 );
+
+const itemListLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: `${business.name} range`,
+  numberOfItems: products.length,
+  itemListElement: products.map((product, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: product.data.name,
+    url: new URL(`/products/${product.id}/`, Astro.site).href,
+  })),
+};
 ---
 
 <BaseLayout
-  title="Range"
-  description="Browse the full range of handcrafted concrete planters, bowls and garden features by Earthecho Designs. Locally made in Pretoria."
+  title="Shop Concrete Planters, Bowls & Trays"
+  description={`Browse ${products.length} handcrafted concrete planters, bowls, trays and garden features, made by hand in Pretoria. Order on WhatsApp.`}
 >
+  <script
+    type="application/ld+json"
+    slot="head"
+    set:html={JSON.stringify(itemListLd)}
+  />
   <section class="shop-head">
     <div class="container">
       <p class="eyebrow">The collection</p>

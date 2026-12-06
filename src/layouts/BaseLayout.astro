@@ -9,8 +9,17 @@ import { business } from '../config';
 interface Props {
   title: string;
   description?: string;
+  /** Use this exact <title> instead of "Page | Earthecho Designs". */
+  fullTitle?: string;
   /** Optional absolute or site-relative OG image path. */
   ogImage?: string;
+  /** Pixel size of ogImage (default matches og-default.jpg, 1200 x 630). */
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  /** Open Graph type: "website" for most pages, "product" for product pages. */
+  ogType?: 'website' | 'product';
+  /** Product pages only: price details for share previews. */
+  productPrice?: number;
   /** Ask search engines not to list this page (cart, checkout). */
   noindex?: boolean;
 }
@@ -18,12 +27,18 @@ interface Props {
 const {
   title,
   description = business.framing,
+  fullTitle: fullTitleOverride,
   ogImage = '/og-default.jpg',
+  ogImageWidth = 1200,
+  ogImageHeight = 630,
+  ogType = 'website',
+  productPrice,
   noindex = false,
 } = Astro.props;
 
 const fullTitle =
-  title === business.name ? title : `${title} · ${business.name}`;
+  fullTitleOverride ??
+  (title === business.name ? title : `${title} | ${business.name}`);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImageUrl = new URL(ogImage, Astro.site).href;
 
@@ -58,13 +73,28 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as
     }
 
     <!-- Open Graph — good WhatsApp / Facebook link previews -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="en_ZA" />
     <meta property="og:site_name" content={business.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content={String(ogImageWidth)} />
+    <meta property="og:image:height" content={String(ogImageHeight)} />
+    <meta property="og:image:alt" content={title} />
+    {
+      productPrice !== undefined && (
+        <>
+          <meta property="product:price:amount" content={String(productPrice)} />
+          <meta property="product:price:currency" content="ZAR" />
+        </>
+      )
+    }
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
 
     <!-- Google Fonts: Fraunces (serif headings) + Inter (sans body), preloaded -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

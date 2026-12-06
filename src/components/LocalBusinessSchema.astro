@@ -1,5 +1,5 @@
 ---
-import { business, contacts } from '../config';
+import { business, contacts, SITE_URL } from '../config';
 const addr = business.address;
 
 // LocalBusiness structured data — powers local SEO (Google Maps, "concrete
@@ -8,6 +8,7 @@ const addr = business.address;
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'HomeGoodsStore',
+  '@id': `${SITE_URL}/#business`,
   name: business.name,
   description: business.framing,
   image: new URL('/og-default.jpg', Astro.site).href,

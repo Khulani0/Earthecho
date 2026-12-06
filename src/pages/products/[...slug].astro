@@ -1,11 +1,12 @@
 ---
 import { getCollection, render } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
+import { getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductImage from '../../components/ProductImage.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import TrustBadges from '../../components/TrustBadges.astro';
-import { formatPrice } from '../../lib/format';
+import { formatPrice, snippet } from '../../lib/format';
 import { galleryFilenames, resolveProductImage } from '../../lib/productImages';
 import { business, whatsappLink } from '../../config';
 
@@ -35,9 +36,22 @@ const others = all.filter(
 const related = [...sameCategory, ...others].slice(0, 3);
 
 const gallery = galleryFilenames(data.image, data.altImages);
-const canonical = new URL(`/products/${product.id}`, Astro.site).href;
-const primaryAsset = resolveProductImage(data.image);
-const ogImage = primaryAsset?.src ?? '/og-default.jpg';
+// Same address the layout prints in <link rel="canonical"> (with trailing slash).
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// Light 1200 x 630 share picture built by src/pages/og/[slug].jpg.ts.
+const ogImage = `/og/${product.id}.jpg`;
+
+// Absolute addresses of the optimised product photos, for search engines.
+const photoUrls = (
+  await Promise.all(
+    gallery.map(async (file) => {
+      const asset = resolveProductImage(file);
+      if (!asset) return undefined;
+      const img = await getImage({ src: asset, width: 1200, format: 'webp' });
+      return new URL(img.src, Astro.site).href;
+    }),
+  )
+).filter((u): u is string => Boolean(u));
 
 const waMessage = `Hi Earthecho, I'd like to order:\n• ${data.name} (${data.code}) — ${formatPrice(
   data.price,
@@ -50,30 +64,61 @@ const jsonLd = {
   description: data.description,
   sku: data.code,
   category: data.category,
+  size: data.dimensions,
+  url: canonical,
+  ...(photoUrls.length > 0 && { image: photoUrls }),
   brand: { '@type': 'Brand', name: business.name },
   offers: {
     '@type': 'Offer',
+    url: canonical,
     priceCurrency: 'ZAR',
     price: data.price,
     availability: data.inStock
       ? 'https://schema.org/InStock'
       : 'https://schema.org/OutOfStock',
-    url: canonical,
+    seller: { '@type': 'Organization', name: business.name },
   },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { name: 'Home', url: new URL('/', Astro.site).href },
+    { name: 'Range', url: new URL('/shop/', Astro.site).href },
+    { name: data.name, url: canonical },
+  ].map((crumb, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: crumb.name,
+    item: crumb.url,
+  })),
 };
 ---
 
-<BaseLayout title={data.name} description={data.description} ogImage={ogImage}>
+<BaseLayout
+  title={data.name}
+  description={snippet(data.description)}
+  ogImage={ogImage}
+  ogType="product"
+  productPrice={data.price}
+>
   <script
     type="application/ld+json"
     slot="head"
     set:html={JSON.stringify(jsonLd)}
   />
+  <script
+    type="application/ld+json"
+    slot="head"
+    set:html={JSON.stringify(breadcrumbLd)}
+  />
 
   <div class="container product-page">
     <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span aria-hidden="true">/</span>
       <a href="/shop">Range</a> <span aria-hidden="true">/</span>
-      <span>{data.name}</span>
+      <span aria-current="page">{data.name}</span>
     </nav>
 
     <div class="product-layout">

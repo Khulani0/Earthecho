@@ -2,10 +2,18 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TrustBadges from '../components/TrustBadges.astro';
 import CategoryShowcase from '../components/CategoryShowcase.astro';
+import LocalBusinessSchema from '../components/LocalBusinessSchema.astro';
+import WebSiteSchema from '../components/WebSiteSchema.astro';
 import { business, contacts, whatsappLink } from '../config';
 ---
 
-<BaseLayout title={business.name} description={business.framing}>
+<BaseLayout
+  title={business.name}
+  fullTitle="Concrete Planters in Pretoria | Earthecho Designs"
+  description="Handcrafted concrete planters, bowls and garden features made in Pretoria. Drainage holes included. Order easily on WhatsApp."
+>
+  <WebSiteSchema slot="head" />
+  <LocalBusinessSchema slot="head" />
   <!-- Hero -->
   <section class="hero">
     <div class="container hero-inner">

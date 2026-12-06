@@ -1,0 +1,22 @@
+---
+import { business, SITE_URL } from '../config';
+
+// WebSite structured data (home page): tells Google the site's name and address.
+// No search box is declared because the site has no search feature.
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE_URL}/#website`,
+  name: business.name,
+  alternateName: business.tagline,
+  url: `${SITE_URL}/`,
+  inLanguage: 'en-ZA',
+  publisher: { '@id': `${SITE_URL}/#business` },
+};
+---
+
+<script
+  type="application/ld+json"
+  is:inline
+  set:html={JSON.stringify(schema)}
+/>
