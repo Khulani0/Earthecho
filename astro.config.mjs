@@ -10,8 +10,9 @@ export default defineConfig({
   output: 'static',
   integrations: [
     sitemap({
-      // Cart and checkout are private shopping steps, not pages to list on Google.
-      filter: (page) => !/\/(cart|checkout)\/?$/.test(page),
+      // Cart and checkout are private shopping steps, and 404 is an error page:
+      // none of them belong on Google.
+      filter: (page) => !/\/(cart|checkout|404)\/?$/.test(page),
     }),
   ],
 });
