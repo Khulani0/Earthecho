@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   deliveryOptions,
@@ -7,6 +8,11 @@ import {
   payment,
   whatsappLink,
 } from '../config';
+
+// Catalogue prices by product code: totals and the delivery minimum use these, never saved prices.
+const catalogue = Object.fromEntries(
+  (await getCollection('products')).map((p) => [p.data.code.toUpperCase(), p.data.price]),
+);
 ---
 
 <BaseLayout
@@ -14,6 +20,7 @@ import {
   noindex
   description="Complete your Earthecho order. We finalise delivery and payment with you on WhatsApp."
 >
+  <script type="application/json" id="catalogue" set:html={JSON.stringify(catalogue)} />
   <section class="section">
     <div class="container container-narrow">
       <!-- The ONE main heading for this page. Its text changes after an order. -->
@@ -62,7 +69,7 @@ import {
           </div>
 
           <fieldset class="field delivery">
-            <legend>Delivery *</legend>
+            <legend>Collection or delivery *</legend>
             {
               deliveryOptions.map((opt, i) => (
                 <label class="delivery-opt">
@@ -75,7 +82,7 @@ import {
                   />
                   <span>
                     <span class="delivery-label">{opt.label}</span>
-                    <span class="delivery-note">{opt.note}</span>
+                    <span class="delivery-note" data-note-for={opt.id}>{opt.note}</span>
                   </span>
                 </label>
               ))
@@ -131,7 +138,7 @@ import {
                 including the delivery fee if you chose delivery.
               </li>
               <li>Once confirmed, you pay by EFT using the details below.</li>
-              <li>We arrange collection or delivery of your pieces.</li>
+              <li>We arrange collection from our workshop, or delivery if you chose it.</li>
             </ol>
           </div>
 
@@ -209,14 +216,19 @@ import {
 <script>
   import {
     getCart,
-    subtotal,
     clearCart,
+    onCartChange,
     type CartItem,
   } from '../scripts/cart';
-  import { deliveryOptions, deliveryFeeNotice, contacts } from '../config';
-
-  const DELIVERY_KEY = 'earthecho_delivery_v1';
-  const rand = (n: number) => `R${n.toLocaleString('en-ZA')}`;
+  import { deliveryOptions, contacts, DELIVERY_AREA } from '../config';
+  import {
+    applyDeliveryRule,
+    cartSubtotal,
+    deliveryAllowed,
+    rand,
+    saveChoice,
+    unitPrice,
+  } from '../scripts/delivery';
 
   const checkoutView = document.getElementById('checkout-view')!;
   const confirmView = document.getElementById('confirm-view')!;
@@ -245,7 +257,7 @@ import {
       .map(
         (i) =>
           `<div class="rev-row"><span>${i.qty} × ${i.name}</span><span>${rand(
-            i.price * i.qty,
+            unitPrice(i) * i.qty,
           )}</span></div>`,
       )
       .join('');
@@ -253,38 +265,40 @@ import {
     const deliveryText =
       opt.fee === null ? 'To be confirmed' : opt.fee === 0 ? 'Free' : rand(opt.fee);
     const totalText =
-      opt.fee === null ? `${rand(subtotal())} + delivery` : rand(subtotal() + opt.fee);
+      opt.fee === null ? `${rand(cartSubtotal())} + delivery` : rand(cartSubtotal() + opt.fee);
     reviewEl.innerHTML = `
       <h2 class="rev-title">Your order</h2>
       ${rows}
-      <div class="rev-row rev-sub"><span>Subtotal</span><span>${rand(subtotal())}</span></div>
+      <div class="rev-row rev-sub"><span>Subtotal</span><span>${rand(cartSubtotal())}</span></div>
       <div class="rev-row"><span>Delivery</span><span>${deliveryText}</span></div>
       <div class="rev-row rev-total"><span>Total</span><span>${totalText}</span></div>`;
     document.getElementById('delivery-notice')!.hidden = opt.fee !== null;
   }
 
-  // --- Restore saved delivery choice & toggle address ---
-  const saved = localStorage.getItem(DELIVERY_KEY);
-  if (saved) {
-    const radio = document.querySelector<HTMLInputElement>(
-      `input[name="delivery"][value="${saved}"]`,
-    );
-    if (radio) radio.checked = true;
-  }
+  // --- Delivery rule, address field ---
   function toggleAddress() {
     const needs = currentDelivery().needsAddress;
     addressField.hidden = !needs;
     addressInput.required = needs;
   }
+  function refresh() {
+    applyDeliveryRule();
+    toggleAddress();
+    renderReview();
+  }
   document
     .querySelectorAll<HTMLInputElement>('input[name="delivery"]')
     .forEach((r) =>
       r.addEventListener('change', () => {
-        localStorage.setItem(DELIVERY_KEY, currentDelivery().id);
+        saveChoice(currentDelivery().id);
         toggleAddress();
         renderReview();
       }),
     );
+  onCartChange(() => {
+    if (!confirmView.hidden) return;
+    refresh();
+  });
 
   // --- Order reference: EE-YYMMDD-XXXX ---
   function makeRef() {
@@ -306,12 +320,12 @@ import {
   ) {
     const opt = currentDelivery();
     const lines = cart.map(
-      (i) => `• ${i.qty} × ${i.name} (${i.code}) @ ${rand(i.price)} = ${rand(i.price * i.qty)}`,
+      (i) => `• ${i.qty} × ${i.name} (${i.code}) @ ${rand(unitPrice(i))} = ${rand(unitPrice(i) * i.qty)}`,
     );
-    const sub = subtotal();
+    const sub = cartSubtotal();
     const deliveryLine =
       opt.fee === null
-        ? `${opt.label} (fee to be calculated by distance and confirmed with you)`
+        ? `${opt.label}. Fee to be confirmed with you on WhatsApp before payment`
         : opt.fee === 0
           ? `${opt.label} (Free)`
           : `${opt.label} (${rand(opt.fee)})`;
@@ -325,7 +339,7 @@ import {
     msg += `\n\nSubtotal: ${rand(sub)}\nDelivery: ${deliveryLine}\nTotal: ${total}\n\n`;
     msg += `Name: ${name}\nPhone: ${phone}`;
     if (email) msg += `\nEmail: ${email}`;
-    if (opt.needsAddress && address) msg += `\nAddress: ${address}`;
+    if (opt.needsAddress && address) msg += `\nDelivery address (${DELIVERY_AREA}): ${address}`;
     return msg;
   }
 
@@ -344,6 +358,12 @@ import {
 
     if (!name || !phone) {
       showError('Please enter your name and phone number.');
+      return;
+    }
+    if (opt.id === 'delivery' && !deliveryAllowed(cart)) {
+      applyDeliveryRule();
+      renderReview();
+      showError('Delivery is not available for this order. Please choose collection, or message us on WhatsApp.');
       return;
     }
     if (opt.needsAddress && !address) {
@@ -425,8 +445,7 @@ import {
   });
   document.getElementById('print-btn')?.addEventListener('click', () => window.print());
 
-  renderReview();
-  toggleAddress();
+  refresh();
 </script>
 
 <style>
@@ -455,6 +474,10 @@ import {
     font-weight: 700;
     border-top: 1px solid var(--border-soft);
     margin-top: var(--space-2);
+  }
+  .lead a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   .delivery-notice {
     font-size: var(--text-sm);
@@ -513,6 +536,16 @@ import {
     border-radius: var(--radius-sm);
     margin-bottom: var(--space-2);
     cursor: pointer;
+  }
+  .delivery-opt.is-unavailable {
+    cursor: not-allowed;
+    background: color-mix(in srgb, var(--color-stone) 14%, var(--color-white));
+  }
+  .delivery-opt.is-unavailable .delivery-label {
+    color: var(--text-muted);
+  }
+  .delivery-opt.is-unavailable input[type='radio'] {
+    cursor: not-allowed;
   }
   .delivery-opt:has(input:checked) {
     border-color: var(--color-botanical);

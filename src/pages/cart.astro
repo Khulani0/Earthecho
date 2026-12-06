@@ -1,13 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
 import { deliveryOptions, deliveryFeeNotice } from '../config';
+
+// Catalogue prices by product code: the cart works out totals from these, never from saved prices.
+const catalogue = Object.fromEntries(
+  (await getCollection('products')).map((p) => [p.data.code.toUpperCase(), p.data.price]),
+);
 ---
 
 <BaseLayout
   title="Cart"
   noindex
-  description="Review your Earthecho pieces and choose a delivery option before checkout."
+  description="Review your Earthecho pieces and choose collection or delivery before checkout."
 >
+  <script type="application/json" id="catalogue" set:html={JSON.stringify(catalogue)} />
   <section class="section">
     <div class="container">
       <h1>Your cart</h1>
@@ -26,7 +33,7 @@ import { deliveryOptions, deliveryFeeNotice } from '../config';
           <h2 class="summary-title">Order summary</h2>
 
           <fieldset class="delivery">
-            <legend>Delivery</legend>
+            <legend>Collection or delivery</legend>
             {
               deliveryOptions.map((opt, i) => (
                 <label class="delivery-opt">
@@ -42,7 +49,7 @@ import { deliveryOptions, deliveryFeeNotice } from '../config';
                       {opt.label}
                       <span class="delivery-fee" data-fee-for={opt.id} />
                     </span>
-                    <span class="delivery-note">{opt.note}</span>
+                    <span class="delivery-note" data-note-for={opt.id}>{opt.note}</span>
                   </span>
                 </label>
               ))
@@ -83,13 +90,16 @@ import { deliveryOptions, deliveryFeeNotice } from '../config';
     getCart,
     updateQty,
     removeItem,
-    subtotal,
     onCartChange,
   } from '../scripts/cart';
   import { deliveryOptions } from '../config';
-
-  const DELIVERY_KEY = 'earthecho_delivery_v1';
-  const rand = (n: number) => `R${n.toLocaleString('en-ZA')}`;
+  import {
+    applyDeliveryRule,
+    cartSubtotal,
+    rand,
+    saveChoice,
+    unitPrice,
+  } from '../scripts/delivery';
 
   const emptyEl = document.getElementById('cart-empty')!;
   const layoutEl = document.getElementById('cart-layout')!;
@@ -114,7 +124,7 @@ import { deliveryOptions, deliveryFeeNotice } from '../config';
       <div class="line" data-code="${item.code}">
         <div class="line-info">
           <span class="line-name">${item.name}</span>
-          <span class="line-code">${item.code} · ${rand(item.price)} each</span>
+          <span class="line-code">${item.code} · ${rand(unitPrice(item))} each</span>
         </div>
         <div class="line-controls">
           <div class="qty">
@@ -122,7 +132,7 @@ import { deliveryOptions, deliveryFeeNotice } from '../config';
             <input class="qty-val" type="number" min="1" value="${item.qty}" aria-label="Quantity" />
             <button class="qty-btn" data-act="inc" aria-label="Increase quantity">+</button>
           </div>
-          <span class="line-total">${rand(item.price * item.qty)}</span>
+          <span class="line-total">${rand(unitPrice(item) * item.qty)}</span>
           <button class="remove" data-act="remove" aria-label="Remove ${item.name}">Remove</button>
         </div>
       </div>`,
@@ -131,7 +141,7 @@ import { deliveryOptions, deliveryFeeNotice } from '../config';
   }
 
   function renderTotals() {
-    const sub = subtotal();
+    const sub = cartSubtotal();
     const opt = deliveryOptions.find((o) => o.id === selectedDelivery());
     const fee = opt?.fee ?? null;
 
@@ -161,6 +171,7 @@ import { deliveryOptions, deliveryFeeNotice } from '../config';
 
   function render() {
     renderItems();
+    applyDeliveryRule();
     renderTotals();
   }
 
@@ -189,19 +200,10 @@ import { deliveryOptions, deliveryFeeNotice } from '../config';
   document.querySelectorAll<HTMLInputElement>('input[name="delivery"]').forEach(
     (radio) =>
       radio.addEventListener('change', () => {
-        localStorage.setItem(DELIVERY_KEY, selectedDelivery());
+        saveChoice(selectedDelivery());
         renderTotals();
       }),
   );
-
-  // Restore saved delivery choice
-  const saved = localStorage.getItem(DELIVERY_KEY);
-  if (saved) {
-    const radio = document.querySelector<HTMLInputElement>(
-      `input[name="delivery"][value="${saved}"]`,
-    );
-    if (radio) radio.checked = true;
-  }
 
   onCartChange(render);
   render();
@@ -335,6 +337,16 @@ import { deliveryOptions, deliveryFeeNotice } from '../config';
     border-radius: var(--radius-sm);
     margin-bottom: var(--space-2);
     cursor: pointer;
+  }
+  .delivery-opt.is-unavailable {
+    cursor: not-allowed;
+    background: color-mix(in srgb, var(--color-stone) 14%, var(--color-white));
+  }
+  .delivery-opt.is-unavailable .delivery-label {
+    color: var(--text-muted);
+  }
+  .delivery-opt.is-unavailable input[type='radio'] {
+    cursor: not-allowed;
   }
   .delivery-opt:has(input:checked) {
     border-color: var(--color-botanical);
