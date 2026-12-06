@@ -1,0 +1,52 @@
+---
+// A slim notice strip above the header (trading hours, holiday delivery, etc.).
+// It is OFF by default. Turn it on and write the message in src/config.ts
+// (the `announcement` block). Nothing is rendered while it is off.
+import { announcement } from '../config';
+
+const message = announcement.message.trim();
+const show = announcement.enabled && message.length > 0;
+const linkText = announcement.linkText.trim();
+const href = announcement.href.trim();
+---
+
+{
+  show && (
+    <section class="announce" aria-label="Notice">
+      <p class="container">
+        {message}
+        {linkText && href && (
+          <>
+            {' '}
+            <a href={href}>{linkText}</a>
+          </>
+        )}
+      </p>
+    </section>
+  )
+}
+
+<style>
+  .announce {
+    background: var(--color-botanical-dark);
+    color: #fff;
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    text-align: center;
+  }
+  .announce p {
+    margin: 0;
+    padding-block: 0.6rem;
+  }
+  .announce a {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+  }
+  .announce a:hover {
+    color: #fff;
+    text-decoration-thickness: 2px;
+  }
+</style>

@@ -2,12 +2,13 @@
 // A light, honest notice. Earthecho uses only essential local storage (your
 // cart) and no third-party tracking cookies, so this informs rather than asks
 // for consent. Dismissal is remembered in localStorage.
+// Kept to one or two lines so it never covers the page's buttons.
 ---
 
 <div class="cookie-notice" id="cookie-notice" hidden>
   <p>
-    We use only essential storage to keep your cart working. No tracking or
-    advertising cookies. <a href="/privacy">Read our privacy notice</a>.
+    Only essential storage, for your cart. No tracking or ad cookies.
+    <a href="/privacy">Privacy</a>
   </p>
   <button type="button" id="cookie-ok" class="cookie-ok">Got it</button>
 </div>
@@ -16,30 +17,46 @@
   const KEY = 'earthecho_cookie_ack_v1';
   const el = document.getElementById('cookie-notice')!;
   const btn = document.getElementById('cookie-ok')!;
-  if (!localStorage.getItem(KEY)) el.hidden = false;
+  const root = document.documentElement;
+
+  // Tell the page how tall the notice is, so the WhatsApp button can sit above it.
+  function sync() {
+    if (el.hidden) {
+      root.style.removeProperty('--notice-h');
+      return;
+    }
+    const gap = parseFloat(getComputedStyle(el).bottom) || 0;
+    root.style.setProperty('--notice-h', `${el.offsetHeight + gap}px`);
+  }
+
+  if (!localStorage.getItem(KEY)) {
+    el.hidden = false;
+    sync();
+    new ResizeObserver(sync).observe(el);
+  }
   btn.addEventListener('click', () => {
     localStorage.setItem(KEY, '1');
     el.hidden = true;
+    sync();
   });
 </script>
 
 <style>
   .cookie-notice {
     position: fixed;
-    left: 50%;
-    bottom: 16px;
-    transform: translateX(-50%);
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 70;
-    width: min(680px, calc(100% - 32px));
     display: flex;
     align-items: center;
-    gap: var(--space-4);
+    gap: var(--space-3);
     background: var(--color-charcoal);
     color: #fff;
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    font-size: var(--text-sm);
+    padding: 0.55rem var(--space-4);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    box-shadow: 0 -2px 12px rgba(35, 36, 31, 0.18);
   }
   .cookie-notice[hidden] {
     display: none;
@@ -51,22 +68,31 @@
   .cookie-notice a {
     color: #fff;
     text-decoration: underline;
+    margin-left: 0.25rem;
   }
   .cookie-ok {
     flex-shrink: 0;
     background: var(--color-terracotta-deep);
     color: #fff;
     border: none;
-    padding: 0.5rem 1rem;
+    min-height: 36px;
+    padding: 0.35rem 0.9rem;
     border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
   }
-  @media (max-width: 520px) {
+  /* Bigger screens: a small floating bar, as before. */
+  @media (min-width: 640px) {
     .cookie-notice {
-      flex-direction: column;
-      align-items: stretch;
-      text-align: center;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      bottom: 16px;
+      width: min(560px, calc(100% - 32px));
+      padding: 0.6rem var(--space-4);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
     }
   }
 </style>

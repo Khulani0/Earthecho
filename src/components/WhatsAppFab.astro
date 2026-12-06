@@ -21,7 +21,8 @@ import { whatsappLink } from '../config';
   .wa-fab {
     position: fixed;
     right: 18px;
-    bottom: 18px;
+    /* Sits above the cookie notice while that is showing. */
+    bottom: calc(18px + var(--notice-h, 0px));
     z-index: 60;
     width: 54px;
     height: 54px;
@@ -31,10 +32,15 @@ import { whatsappLink } from '../config';
     background: #25d366;
     color: #fff;
     box-shadow: var(--shadow);
-    transition: transform 0.15s ease;
+    transition: transform 0.15s ease, bottom 0.2s ease;
   }
   .wa-fab:hover {
     color: #fff;
     transform: scale(1.06);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wa-fab {
+      transition: none;
+    }
   }
 </style>
