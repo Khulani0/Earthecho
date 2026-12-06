@@ -70,6 +70,9 @@ visitors and Google), choose a sort order, and **Save**. To remove one, open it 
 delete it. The caption should say only what the photo shows (for example "A round
 planter with pink petunias").
 
+Optional **Product code** (for example SM1): the gallery then shows a "See the ..." link
+under the picture, and in the large view, to that piece's page.
+
 ### Customer reviews (hidden until you add real ones)
 **Customer reviews → Add**. Type the customer's name, paste their words exactly as
 written on Google, add the month (for example "March 2026") and, if you like, the web
@@ -116,6 +119,16 @@ shows "Styled image of this piece in a garden setting" under it. On a product, p
 pictures in **Styled images (garden scenes, not photographs)** instead of **More photos**.
 Rules: a styled image must show the exact real piece, unchanged in shape, pattern and
 colour. Never call a styled image real or a customer's garden.
+
+**Where things stand (7 December 2026).** Thirteen styled images are live-ready:
+COK4, SM1, SM2, SM3, SM4, SM8, SM10, SM11, SM12, SM13, SM14, SM16 and SM18. Each is
+the second picture on its product page (the real photo always comes first), and each is
+in the Gallery as a Styled image linked to its piece. **SM7, SM9 and SM15 are still
+waiting for styled images.** Until they arrive those three pages show only the real photo.
+To add one later: make the WebP version (longest side at most 1600 px, quality about 82),
+put it in `src/assets/gallery/` named like `sm7-garden.webp`, add it under **Styled
+images** on the product, and add a Gallery entry (Image type: Styled image, Product code
+SM7). The full-size originals stay on your computer, not in the site's files.
 
 ### Things to know
 - Photos are resized and optimised automatically. Upload the best quality you have.
