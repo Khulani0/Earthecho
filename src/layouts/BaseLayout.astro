@@ -42,7 +42,7 @@ const fullTitle =
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImageUrl = new URL(ogImage, Astro.site).href;
 
-// Optional, env-gated. Both are OFF unless set in Vercel.
+// Optional, env-gated. Both are OFF unless set as Cloudflare build variables.
 // - Google Search Console site verification (HTML-tag method).
 // - Cloudflare Web Analytics: privacy-first, COOKIELESS, no personal data —
 //   so it does not affect the "no tracking cookies" promise.

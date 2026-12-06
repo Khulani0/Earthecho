@@ -7,140 +7,187 @@ Plain-language guide to how your website works and how to run it. No code needed
 ## 1. The big picture
 
 - Your site is built with **Astro** and lives in a **GitHub** repository (`Khulani0/Earthecho`).
-- It's hosted on **Vercel**, which rebuilds the site automatically every time something changes in GitHub.
-- **No database, no monthly software fees.** Products and gallery photos are files in the repo.
-- **Orders happen over WhatsApp** (to Sindi, see `src/config.ts`). You confirm the order, and the delivery fee if any, with the customer, who then pays by EFT using the details on the confirmation screen.
-- Architecture in one line: *static Astro + Git-based CMS + WhatsApp checkout, no database, hosted on Vercel.*
+- It's hosted on **Cloudflare** (Workers, free plan). Every time something changes in
+  GitHub, Cloudflare rebuilds the site and publishes it, usually within two minutes.
+- **No database, no server, no monthly software fees.** Products and gallery photos
+  are files in the repository.
+- **Orders happen over WhatsApp.** You confirm the order (and the delivery fee, if the
+  customer chose delivery) on WhatsApp. The customer then pays by EFT using the
+  payment details shown on the order-confirmation screen.
+- In one line: *static Astro + Pages CMS + WhatsApp checkout, no database, hosted on Cloudflare.*
 
 ## 2. Where everything lives
 
 | Thing | Where |
 | --- | --- |
-| The 22 products | `src/content/products/` (one file each) |
+| The products | `src/content/products/` (one file each) |
 | Product photos | `src/assets/products/` |
 | Gallery photos | `src/assets/gallery/` + `src/content/gallery/` |
-| Business details, address, phone numbers, delivery options, bank (EFT) details | `src/config.ts` |
-| The pages (home, shop, about…) | `src/pages/` |
+| Address, phone numbers, delivery options, payment details, website address | `src/config.ts` |
+| The pages (home, range, about…) | `src/pages/` |
+| Security headers | `public/_headers` |
+| Cloudflare settings | `wrangler.jsonc` |
+| Editor (CMS) settings | `.pages.yml` |
 
-## 3. How Sindi adds or edits a product (the CMS)
+## 3. Editing products, prices and gallery photos (Pages CMS)
 
-You have **two ways** to manage products and the gallery. Both save to GitHub and go live in ~1 minute.
+You edit the shop in **Pages CMS**, a free website editor that saves straight to
+GitHub. There is nothing to install and no server.
 
-### Easiest: Pages CMS (recommended — nothing to set up)
+### First time only
 1. Go to **https://app.pagescms.org** and click **Sign in with GitHub**.
-2. Approve access to the **Earthecho** repository.
-3. Open the project. You'll see **Products** and **Gallery**.
-4. Click **Products → Add** (or pick one to edit). Fill in the form:
-   - **Product code** — a short unique code, e.g. `EE23` (this becomes the web address; never reuse one).
-   - **Name, Price (R), Category, Dimensions, Description.**
-   - **Main photo** — drag/drop or tap to upload a clear photo on a **plain white background**.
-   - **More photos** — optional extra angles.
-   - **In stock** and **Featured on homepage** toggles.
-   - **Sort order** — lower numbers appear first.
-5. Click **Save**. Done — the new product page builds itself and appears in the shop in about a minute.
-6. **Gallery** works the same way: upload a photo, add a caption, save.
+2. When asked, **install the Pages CMS GitHub app** and allow it to access the
+   **Earthecho** repository.
+3. Open the **Earthecho** project. On the left you'll see **Products** and **Gallery**.
 
-> Automatic background removal isn't included — please photograph pieces on a plain background.
+### Change a price (or any detail)
+1. Click **Products** and pick the piece (you can search by name or code).
+2. Change the **Price (R)**: whole rand only, no cents.
+3. Click **Save**. That's it: the site updates itself in about two minutes.
 
-### Alternative: your own /admin (branded, needs one-time setup)
-There's also a built-in editor at **yourdomain/admin** (Sveltia CMS). It's nicer because it lives on your own address, but it needs a **one-time login setup** by whoever is technical:
-1. In GitHub: **Settings → Developer settings → OAuth Apps → New OAuth App.**
-   - Homepage URL: your site URL. Authorization callback URL: your auth worker's `/callback` (from step 2).
-2. Deploy the free **`sveltia-cms-auth`** Cloudflare Worker (github.com/sveltia/sveltia-cms-auth) and set its `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and `ALLOWED_DOMAINS`.
-3. Put the Worker's URL into `public/admin/config.yml` under `base_url`.
-Once done, Sindi just visits `/admin`, clicks **Sign in with GitHub**, and edits.
+### Add a new product
+1. **Products → Add**, then fill in the form:
+   - **Product code**: a short unique code, e.g. `EE23`. It becomes the web address
+     (`/products/ee23/`), so never reuse a code or change it later.
+   - **Name, Category, Dimensions, Price (R), Description** (2–3 sentences).
+   - **Main photo**: upload a clear photo on a **plain white background**.
+   - **More photos** (optional): extra angles, shown as thumbnails.
+   - **In stock**: switch off to show the piece as out of stock.
+   - **Bestseller**: a marker for later; not shown on the site right now.
+   - **Sort order**: lower numbers appear first in the range.
+2. Click **Save**. The product page, share picture and listing build themselves.
 
-**Adding another editor (either CMS):** invite them as a **collaborator** on the GitHub repo (GitHub → repo → Settings → Collaborators). They then sign in the same way.
+### Remove a product
+Open it and use the **delete** option. Or, to keep it for later, switch
+**In stock** off instead.
 
-## 4. Config values and what they do
+### Gallery photos
+**Gallery → Add**, upload the photo, write a short caption (it also helps blind
+visitors and Google), choose a sort order, and **Save**. To remove one, open it and
+delete it.
 
-Public settings live in `src/config.ts` — WhatsApp number, address, phone numbers, delivery options, bank (EFT) details, hours, Facebook & Google links. The bank details are public on purpose and are shown on the order-confirmation screen.
+### Things to know
+- Photos are resized and optimised automatically. Upload the best quality you have.
+- If a save doesn't appear after five minutes, see **section 9**.
+- **Adding another editor:** invite them as a **collaborator** on the GitHub
+  repository (GitHub → repository → Settings → Collaborators). They then sign in to
+  Pages CMS the same way.
 
-Private values live in **Vercel → your project → Settings → Environment Variables**:
+## 4. Business details (address, phones, payment details)
 
-| Variable | What it's for |
+These are in `src/config.ts`, the one place for them. Ask your developer to change
+them, or edit the file on GitHub and save: Cloudflare republishes automatically.
+The bank details are public on purpose: they appear on the order-confirmation screen.
+
+## 5. Optional settings (all off today)
+
+These are optional extras, set in **Cloudflare → your Worker → Settings → Build →
+Variables and secrets** (the *build* variables, because the site reads them while
+it is being built). After adding one, start a new build (Deployments → Retry, or
+save any small change).
+
+| Variable | What it does |
 | --- | --- |
-| `PUBLIC_FORMSPREE_ID` | Turns on the Contact enquiry form (see below) |
+| `PUBLIC_FORMSPREE_ID` | Turns on the Contact enquiry form. Get a free ID at formspree.io. |
+| `PUBLIC_GSC_VERIFICATION` | Google Search Console verification code (if you don't use the DNS method). |
+| `PUBLIC_CF_ANALYTICS_TOKEN` | Cloudflare Web Analytics (cookieless) token. |
 
-After changing an environment variable in Vercel, click **Redeploy** for it to take effect.
+Nothing else is needed: the store works with **no variables at all**.
 
-## 5. The Contact enquiry form (optional, free)
-Right now the Contact page offers WhatsApp + email. To add a proper form:
-1. Sign up free at **https://formspree.io**, create a form, copy its ID (looks like `xyzabcd`).
-2. In Vercel, add environment variable `PUBLIC_FORMSPREE_ID` = that ID → Redeploy.
-The form then emails you each enquiry. No server needed.
+## 6. Your domain: earthechodesigns.co.za
 
-## 6. Your domain (Afrihost → Vercel)
-**Yes, this works well.** Keep hosting on Vercel (so Sindi's edits publish automatically) and just point your `.co.za` domain at it:
-1. Buy the domain at **Afrihost** (`earthechodesigns.co.za`). *(Note: a domain is like `earthechodesigns.co.za` — there's no `@`; an address with `@` is an email address.)*
-2. In **Vercel → your project → Settings → Domains**, type your domain and click **Add**.
-3. Vercel shows you DNS records (usually an **A record** to `76.76.21.21` and/or a **CNAME** to `cname.vercel-dns.com`).
-4. In **Afrihost's DNS/ClientZone**, add those records exactly as Vercel shows.
-5. Wait for it to verify (minutes to a few hours). Vercel adds **HTTPS automatically** and forces it on.
-6. In `astro.config.mjs`, set `site:` to your final domain, and update the CMS config `site_url`. (I can do this for you once you've bought it.)
+The website address is already set in the code. To make the domain show your site,
+the domain has to be **managed by Cloudflare** (its "nameservers" point to
+Cloudflare). You keep it registered at Afrihost; only the DNS moves.
+Step-by-step instructions are in **section 12**.
 
-When people search Google, they'll find **earthechodesigns.co.za**.
+## 7. Is the free Cloudflare plan enough?
 
-## 7. Free Vercel plan — is it enough?
-**Yes.** The Vercel **Hobby (free)** plan comfortably runs a static store like this — fast global hosting, automatic HTTPS, auto-deploys. You do **not** need to add a credit card or upgrade to Pro. Ignore those prompts.
+**Yes.** Serving a static store like this is free on Cloudflare Workers: static
+files don't count towards the paid limits. Builds from GitHub are included on the
+free plan too. You don't need a credit card.
 
 ## 8. Card payments later (Payfast)
-Card-on-site payments are a clean **later** add-on — not built now (as you asked). When you're ready, we add a couple of small serverless functions on Vercel plus **Payfast**, without rebuilding the store. Until then, WhatsApp + EFT is how orders are paid.
 
-## 9. Privacy / cookies (POPIA)
-The site uses only **essential storage** (your cart) and **no tracking or advertising cookies**, so a small informational notice is shown once — this is the correct, honest approach under POPIA. The Privacy page explains it.
+Card payments on the site are a **later** add-on, not built now. When you're ready,
+we can add a small Cloudflare Worker function for **Payfast** without rebuilding the
+store. Until then, WhatsApp + EFT is how orders are paid.
 
-## 10. SEO monitoring (all free)
+## 9. If something looks wrong
 
-Your store already ships strong SEO: sitemap, robots.txt, product + LocalBusiness
-structured data, per-page titles/descriptions, share images, fast static pages,
-mobile-first, HTTPS. To *monitor* it, all free:
+- Every change is a **commit** in GitHub, so nothing is ever lost; you can see the
+  full history.
+- In **Cloudflare → Workers & Pages → earthecho-designs → Deployments** you can see
+  each build. If a build fails, **the previous working version stays live**. Open
+  the failed build to see the error and send it to your developer.
+- Product data is just files in the repository: nothing is hidden or magic.
 
-1. **Google Search Console** (the essential one). Go to
-   search.google.com/search-console → add your domain. Verify either by:
-   - **DNS TXT record** at Afrihost (easiest), or
-   - **HTML tag**: copy the content value Google gives you into the Vercel env var
-     `PUBLIC_GSC_VERIFICATION`, then Redeploy.
-   Then **submit your sitemap**: `https://earthechodesigns.co.za/sitemap-index.xml`.
-   Use its **URL Inspection** tool to confirm product/category pages are indexed.
-   Search Console itself shows your keywords, clicks, and average position — this
-   replaces paid tools (Semrush/Ahrefs) for a small store.
-2. **Privacy-friendly analytics (cookieless):** two free options that DON'T break
-   the "no tracking cookies" promise:
-   - **Vercel Web Analytics** — turn it on in your Vercel project → Analytics tab.
-   - **Cloudflare Web Analytics** — free at cloudflare.com; paste its token into
-     the Vercel env var `PUBLIC_CF_ANALYTICS_TOKEN` and Redeploy.
-   (We deliberately did **not** use Google Analytics — it sets cookies and would
-   require a consent banner.)
+## 10. Privacy / cookies (POPIA)
 
-## 11. Security — what actually applies here (all free)
+The site uses only **essential storage** (your cart) and **no tracking or advertising
+cookies**, so a small informational notice is shown once. The Privacy page explains it.
 
-Your store is a **static site on Vercel** — there is no WordPress, no server, no
-database, and no public login to attack. So the common advice you'll read about
-**Wordfence / Solid Security / Shopify security apps / malware scanners does NOT
-apply** and isn't needed. What matters here:
+## 11. Security — what actually applies here
 
-1. **Security headers — already done.** `vercel.json` sends HSTS (forces HTTPS),
-   a Content-Security-Policy, `X-Content-Type-Options`, `X-Frame-Options`
-   (anti-clickjacking), a strict Referrer-Policy and Permissions-Policy. This is
-   the professional baseline and it's live automatically.
-2. **Protect your accounts (this is the real risk).** Because edits flow through
-   GitHub → Vercel, the thing to secure is those *accounts*:
-   - Turn on **Two-Factor Authentication (2FA)** on **GitHub** and **Vercel**.
-   - Only add people you trust as **repo collaborators**; remove them when done.
-3. **Optional extra shield — Cloudflare (free):** you can route your domain's DNS
-   through Cloudflare for a free Web Application Firewall + DDoS protection and
-   bot blocking. It's optional (Vercel already gives you HTTPS, a global CDN and
-   DDoS protection); if you use it, point Afrihost's nameservers to Cloudflare and
-   add your Vercel records there instead.
-4. **Your own computer:** since you log into GitHub/Vercel from it, keep it clean
-   with a free tool like **Bitdefender Free** or **Malwarebytes Free** to stop
-   password-stealing malware. This is the one piece of the advice you pasted that
-   is worth doing.
-5. **Dependencies:** the project currently has **0 known vulnerabilities**
-   (`npm audit`). Vercel rebuilds cleanly from the repo every time.
+Your store is a **static site** with no WordPress, no server, no database and no
+public login page to attack. Security plugins and malware scanners you may read about
+don't apply. What matters:
 
-## 12. If something looks wrong
-- Every change is a "commit" in GitHub — nothing is ever lost; you can always see history.
-- If a deploy fails, Vercel keeps the **previous working version** live and shows the error in its **Deployments** tab.
-- Product data is just files in the repo — nothing is hidden or magic.
+1. **Security headers — done.** `public/_headers` makes browsers always use HTTPS,
+   blocks other websites from embedding your pages, and only lets your pages load
+   their own files, Google Fonts and the Google map.
+2. **Protect your accounts — this is the real risk.** Turn on **two-factor
+   authentication (2FA)** on **GitHub** and **Cloudflare**, and only add people you
+   trust as repository collaborators.
+3. **Your own computer:** keep it clean with a free tool such as Bitdefender Free or
+   Malwarebytes Free, because password-stealing malware is the most likely way in.
+4. **Software updates:** the build tools have known security advisories (they run
+   only while the site is built, not in visitors' browsers). Your developer should
+   update them as a planned step and re-test.
+
+## 12. Cloudflare setup, step by step
+
+### A. First deploy (on a free workers.dev address)
+1. Sign in at **https://dash.cloudflare.com** (create a free account if needed) and
+   turn on 2FA (profile → Authentication).
+2. Go to **Workers & Pages** → **Create application**. Choose **Import a
+   repository** / **GitHub**, connect your GitHub account, and allow Cloudflare to
+   access the **Earthecho** repository.
+3. Pick the **Earthecho** repository and fill in:
+   - **Project / Worker name:** `earthecho-designs` (must be exactly this; it matches
+     `wrangler.jsonc`, otherwise the build fails).
+   - **Build command:** `npx astro build`
+   - **Deploy command:** `npx wrangler deploy`
+   - **Root directory:** leave empty (the repository root).
+   - **Variables:** none needed.
+4. Click **Save and Deploy** (or **Deploy**). The first build takes a few minutes.
+5. In the Worker's **Settings → Build**, check that the **production branch** is
+   `claude/quirky-galileo-uu0vpe` (the branch the site lives on today). If it says
+   `main`, change it, otherwise your edits will not publish.
+6. When the build is green, open the address Cloudflare shows. It looks like
+   `https://earthecho-designs.<your-account>.workers.dev`. Click through the shop,
+   cart and checkout to check it.
+
+Node.js: Cloudflare reads the `.nvmrc` file in the repository and uses **Node 24**
+automatically. If you ever need to force it, add a build variable `NODE_VERSION`
+with the value `24`.
+
+### B. Add your domain earthechodesigns.co.za
+1. In Cloudflare: **Add a domain** (Onboard a domain) → type `earthechodesigns.co.za`
+   → choose the **Free** plan. Cloudflare copies your existing DNS records; check the
+   list (especially any email records) and continue.
+2. Cloudflare shows you **two nameservers** (like `xxx.ns.cloudflare.com`). Log in to
+   **Afrihost ClientZone** → your domain → **change nameservers** to those two.
+3. Wait for the email saying the domain is **active** (minutes to 24 hours).
+4. Go to **Workers & Pages → earthecho-designs → Settings → Domains & Routes → Add
+   → Custom domain**, enter `earthechodesigns.co.za` and confirm. Cloudflare creates
+   the record and the HTTPS certificate itself.
+5. For `www.earthechodesigns.co.za`: in the domain's **Rules → Redirect Rules**, use
+   the template **"Redirect from WWW to root"**. In **DNS**, add a record named `www`,
+   type `A`, content `192.0.2.0`, **Proxied** (orange cloud), so the redirect can
+   work.
+6. Visit `https://earthechodesigns.co.za` and `https://www.earthechodesigns.co.za`.
+   Both should show the store on the main address.
+7. In **Google Search Console**, add the domain (the DNS TXT method is easiest now
+   that DNS is on Cloudflare) and submit
+   `https://earthechodesigns.co.za/sitemap-index.xml`.

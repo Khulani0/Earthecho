@@ -11,19 +11,24 @@ business and design brief; this file is the short, binding version.
 ## Architecture (fixed — do not deviate)
 - **Static Astro site** (`output: 'static'`). **No database, no server, no SSR adapter.**
 - Products and gallery are content files in the repo (`src/content/`), edited via a
-  Git-based CMS (Pages CMS / Sveltia).
+  Git-based CMS (Pages CMS).
 - **Orders go out via WhatsApp** (pre-filled `wa.me` link from the checkout page).
   No card payments yet (Payfast is a possible later add-on — ask first).
-- **Hosting: Cloudflare** (after migration from Vercel). Security headers currently
-  live in `vercel.json` and must be carried over to Cloudflare's format when migrating.
-  Do not add Vercel-only features.
+- **Hosting: Cloudflare Workers with static assets** (`wrangler.jsonc`, Worker name
+  `earthecho-designs`, assets from `./dist`, custom 404 page). No Worker script and no
+  adapter. Security headers live in `public/_headers`; keep the CSP in step with any new
+  external host. Workers Builds: build `npx astro build`, deploy `npx wrangler deploy`.
+- Node **24** (`.nvmrc` + `engines`). The site address is `SITE_URL` in `src/config.ts`.
+- **Editor: Pages CMS** (`.pages.yml`). Keep its fields in step with
+  `src/content.config.ts`. There is no `/admin` page.
 - Public business settings live in `src/config.ts`. Everything in that file ships to
   the public site.
 
 ## Before claiming something is done
-1. `npm run build` must pass (31 pages today; 32 HTML files including `/admin`).
-2. **Verify in a real browser** (open the built site and click through what you
-   changed: look at it, don't only inspect the HTML). A past bug passed a DOM check
+1. `npm run build` must pass (32 pages today, including the 404 page).
+2. **Verify in a real browser**, ideally served by `npx wrangler dev` so the real
+   headers apply (open the built site and click through what you changed: look at
+   it, don't only inspect the HTML). A past bug passed a DOM check
    but was visibly broken.
 3. Report honestly: what you checked, what you didn't, and anything that failed.
 

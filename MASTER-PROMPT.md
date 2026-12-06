@@ -10,12 +10,14 @@
 ## 0. HOW TO WORK ON THIS PROJECT (instructions to the assistant)
 
 - I am **non-technical** and work **entirely in the cloud / browser**. I cannot run
-  anything locally. You write code and push to GitHub; Vercel builds it.
+  anything locally. You write code and push to GitHub; Cloudflare (Workers Builds) builds
+  and deploys it.
 - Explain every step in plain language. Verdict first, then detail. Invent nothing.
   Ask me on real judgement calls.
 - **Architecture is fixed (do not deviate):** static **Astro** (`output: 'static'`),
   **no database, no server**, products & gallery are content files in the repo,
-  orders go out via **WhatsApp**, hosted on **Vercel**, Git-based CMS for the owner.
+  orders go out via **WhatsApp**, hosted on **Cloudflare Workers (static assets)**,
+  **Pages CMS** for the owner.
 - After meaningful changes: run `npm run build`, verify it passes, and where it
   matters drive the site in a real browser (Playwright/Chromium is preinstalled)
   before claiming it works. Then commit and push.
@@ -26,7 +28,7 @@
 ### Git / repo rules
 - Repo: **github.com/Khulani0/Earthecho**
 - Work on branch: **`claude/quirky-galileo-uu0vpe`** (this is the repo's default/only
-  branch; Vercel deploys it). Don't push to other branches without my say-so.
+  branch; Cloudflare deploys it). Don't push to other branches without my say-so.
 - Push with retries. Commit after each logical chunk.
 - End every commit message with:
   ```
@@ -70,19 +72,21 @@
 ## 2. TECH STACK & HOSTING
 
 - **Astro ^7** (currently 7.0.6), `output: 'static'`, `@astrojs/sitemap ^3`.
-- Node 22, npm. `npm run dev | build | preview`.
+- Node **24** (pinned in `.nvmrc` + `engines`), npm. `npm run dev | build | preview | deploy`.
 - Google Fonts: **Fraunces** (serif headings) + **Inter** (sans body), preloaded.
 - Images optimised at build via `astro:assets` (<Image>) → WebP.
-- Hosting: **Vercel Hobby (free)** — confirmed sufficient; no credit card / Pro needed.
+- Hosting: **Cloudflare Workers with static assets (free)**. `wrangler.jsonc`: name
+  `earthecho-designs`, assets `./dist`, `not_found_handling: "404-page"`, no `main`.
+  Workers Builds: build `npx astro build`, deploy `npx wrangler deploy`, no variables.
+  Security headers in `public/_headers`.
 - The live domain is **https://earthechodesigns.co.za**, set once as `SITE_URL` in
-  `src/config.ts`. `astro.config.mjs`, the generated `robots.txt` and the generated
-  `/admin/config.yml` (template in `src/data/admin-config.yml`) all read it.
+  `src/config.ts`. `astro.config.mjs` and the generated `robots.txt` read it.
 
 ### Commands
 ```
 npm install
-npm run build      # must pass; 31 visitor pages + /admin
-npm run preview    # local check
+npm run build      # must pass; 32 pages (31 visitor pages + 404)
+npm run preview    # build + wrangler dev (real Cloudflare headers) on :8787
 ```
 
 ---
@@ -92,18 +96,17 @@ npm run preview    # local check
 ```
 astro.config.mjs        # site, static output, sitemap
 package.json            # astro ^7, @astrojs/sitemap ^3
-vercel.json             # security headers (HSTS, CSP, etc.)
+wrangler.jsonc          # Cloudflare Workers static-assets config
+.nvmrc                  # Node 24
 .env.example            # documents env vars (see §9)
-.pages.yml              # Pages CMS config (recommended CMS)
+.pages.yml              # Pages CMS config (the owner's editor)
 README.md               # dev overview
 HANDOVER.md             # plain-language owner guide (CMS, domain, SEO, security)
 public/
   favicon.svg
-  (robots.txt and admin/config.yml are generated at build from src/config.ts)
+  _headers              # security + caching headers (Cloudflare format)
+  (robots.txt is generated at build from src/config.ts)
   og-default.jpg        # branded 1200×630 share image (generated)
-  admin/
-    index.html          # Sveltia CMS loader
-    config.yml          # Sveltia CMS config (products + gallery)
 src/
   config.ts             # ALL public business settings, delivery, socials, helpers
   content.config.ts     # content collections: products, gallery
@@ -136,14 +139,17 @@ src/
     about.astro
     contact.astro       # enquiry form (Formspree) + Google map + socials
     cart.astro          # editable cart + delivery selector + totals
-    checkout.astro      # form → WhatsApp deep link → confirmation w/ EFT
+    checkout.astro      # form → WhatsApp deep link → confirmation w/ payment card
+    404.astro           # branded not-found page (served by Cloudflare with status 404)
+    robots.txt.ts       # generated robots.txt
+    og/[slug].jpg.ts    # 1200×630 share image per product
     privacy.astro       # POPIA notice incl. cookies/storage
     terms.astro
     products/[...slug].astro  # 22 product detail pages (gallery, JSON-LD, related, add-to-cart)
 ```
 
 Page count: **31 visitor-facing pages** (Home, Range, Gallery, About, Contact, Cart,
-Checkout, Privacy, Terms + 22 products) **+ /admin** (private, noindex) = 32 HTML files.
+Checkout, Privacy, Terms + 22 products) **+ 404** (noindex) = 32 HTML files.
 
 ---
 
@@ -268,9 +274,10 @@ indoor/outdoor, drainage holes).
   Open Graph + Twitter, JSON-LD Product (all products) + LocalBusiness
   (Contact/About, Pretoria/Gauteng, sameAs = FB/IG/Google), descriptive alt text,
   `<html lang="en-ZA">`, WebP images, branded og-default.jpg.
-- **Security headers (vercel.json):** HSTS, Content-Security-Policy (scoped to the
-  hosts actually used — fonts, Google Maps, unpkg/CMS, GitHub API, analytics),
-  X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy.
+- **Security headers (`public/_headers`):** HSTS, Content-Security-Policy (self, Google
+  Fonts, Google map embed, optional Cloudflare Web Analytics + Formspree;
+  frame-ancestors 'none'), X-Content-Type-Options, X-Frame-Options DENY,
+  Referrer-Policy, Permissions-Policy; 1-year immutable cache for `/_astro/*`.
 - **Cookies/POPIA:** informational, dismissible "essential storage only, no tracking
   cookies" notice; Privacy page updated. No third-party trackers.
 
@@ -281,8 +288,8 @@ indoor/outdoor, drainage holes).
 - Public settings: **`src/config.ts`** (business, contacts, delivery incl. `localFee:
   150`, `deliveryOptions`, socials incl. `instagramUrl`, `trustBadges`,
   `productCategories`, `whatsappLink()` helper).
-- Env vars (set in Vercel → Project → Settings → Environment Variables; `.env.example`
-  documents them). All PUBLIC_* are optional and OFF unless set:
+- Env vars (Cloudflare BUILD variables: Worker → Settings → Build → Variables and
+  secrets; `.env.example` documents them). All PUBLIC_* are optional and OFF unless set:
   | Var | Purpose |
   |-----|---------|
 | `PUBLIC_FORMSPREE_ID` | enables Contact enquiry form |
@@ -292,18 +299,13 @@ indoor/outdoor, drainage holes).
 
 ---
 
-## 10. CMS (Phase 4) — owner self-service, no code
+## 10. CMS — owner self-service, no code
 
-Two options, both edit the same content collections (products + gallery):
-- **Pages CMS (recommended, zero setup):** `.pages.yml` in repo root. Owner goes to
-  **app.pagescms.org**, signs in with GitHub, approves the Earthecho repo, edits via
-  guided Products/Gallery forms (name, price, category, dimensions, description,
-  drag-drop photos, in-stock/featured, sort order). Save → commit → Vercel rebuild →
-  live in ~1 min. No Cloudflare/worker needed.
-- **Sveltia CMS (branded /admin):** `public/admin/index.html` + `src/data/admin-config.yml`
-  (served as `/admin/config.yml`). Needs a one-time GitHub OAuth App + the free `sveltia-cms-auth`
-  Cloudflare Worker; put the worker URL in config.yml `base_url`. Branch in config =
-  `claude/quirky-galileo-uu0vpe` (update if the production branch changes).
+- **Pages CMS only** (`.pages.yml` in repo root; no server, no `/admin` page — the
+  Sveltia admin was removed on 2026-12-06). Owner signs in at **app.pagescms.org**
+  with GitHub, installs the Pages CMS GitHub app for the Earthecho repo, and edits
+  Products/Gallery via forms. Save → commit → Cloudflare rebuild → live in ~2 min.
+- `.pages.yml` fields must match `src/content.config.ts`.
 - Media stored in `src/assets/products` and `src/assets/gallery`; resolver tolerates
   bare filenames or full paths. New editors = add as GitHub repo collaborators.
 
@@ -311,19 +313,19 @@ Two options, both edit the same content collections (products + gallery):
 
 ## 11. OUTSTANDING / NEXT STEPS
 
-1. **Deploy to Vercel** (owner): Add New → Project → import Khulani0/Earthecho →
-   framework auto = Astro → Deploy. Branch is already the
-   default, so it deploys as-is. Free Hobby plan; ignore credit-card/Pro prompts.
-2. **Domain `earthechodesigns.co.za`** (Afrihost): add it in Vercel → Settings → Domains, copy
-   the DNS records into Afrihost. HTTPS automatic. The domain is already set in the code (`SITE_URL`).
+1. **Deploy on Cloudflare** (owner): see HANDOVER.md §12A. Worker name
+   `earthecho-designs`, production branch `claude/quirky-galileo-uu0vpe`.
+2. **Domain `earthechodesigns.co.za`** (registered at Afrihost): move DNS to Cloudflare
+   (nameservers), then add it as a Worker Custom Domain, plus a www → root redirect.
+   See HANDOVER.md §12B. The domain is already set in the code (`SITE_URL`).
 3. ~~Exact street address~~ — done (Soshanguve, in `src/config.ts`); postal code still unknown.
 4. **Google Search Console** — verify (DNS TXT or `PUBLIC_GSC_VERIFICATION`), submit
-   sitemap. Optionally enable cookieless analytics (Vercel Web Analytics toggle or
-   `PUBLIC_CF_ANALYTICS_TOKEN`).
-5. **Account security:** turn on 2FA on GitHub + Vercel; keep repo collaborators tight.
-6. **Payfast** card payments — later (serverless functions + Payfast; don't rebuild).
+   sitemap. Optionally enable cookieless Cloudflare Web Analytics
+   (`PUBLIC_CF_ANALYTICS_TOKEN`).
+5. **Account security:** turn on 2FA on GitHub + Cloudflare; keep repo collaborators tight.
+6. **Payfast** card payments — later (a small Worker function + Payfast; don't rebuild).
 7. (Optional) Make social links more prominent as icons; consider a `main` branch for
-   long-term Vercel cleanliness (ask before creating/merging branches).
+   long-term cleanliness (ask before creating/merging branches).
 
 ---
 
