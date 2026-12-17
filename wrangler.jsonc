@@ -10,5 +10,12 @@
     "directory": "./dist",
     // Unknown addresses get our branded 404 page (dist/404.html) with status 404.
     "not_found_handling": "404-page"
-  }
+  },
+  // The live addresses. They are attached to this Worker in the Cloudflare
+  // dashboard too; listing them here keeps them in place on every deploy.
+  // workers.dev stays on for now (it is the default when this is not set to false).
+  "routes": [
+    { "pattern": "earthechodesigns.co.za", "custom_domain": true },
+    { "pattern": "www.earthechodesigns.co.za", "custom_domain": true }
+  ]
 }

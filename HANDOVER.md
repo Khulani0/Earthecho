@@ -16,6 +16,10 @@ Plain-language guide to how your website works and how to run it. No code needed
   offered within Pretoria for orders of R1,500 and over. Everyone else collects from the
   workshop, or messages you to ask what can be arranged. The customer then pays by EFT using the
   payment details shown on the order-confirmation screen.
+- **The site is live at https://earthechodesigns.co.za**, hosted on **Cloudflare Workers**.
+  Vercel is being retired: nothing in the code uses it any more. Before the domain
+  was attached, the site had two temporary addresses (an old Vercel one and a Cloudflare
+  `workers.dev` one). They are not used anywhere in the site and should not be shared.
 - In one line: *static Astro + Pages CMS + WhatsApp checkout, no database, hosted on Cloudflare.*
 
 ## 2. Where everything lives
@@ -173,10 +177,11 @@ Nothing else is needed: the store works with **no variables at all**.
 
 ## 6. Your domain: earthechodesigns.co.za
 
-The website address is already set in the code. To make the domain show your site,
-the domain has to be **managed by Cloudflare** (its "nameservers" point to
-Cloudflare). You keep it registered at Afrihost; only the DNS moves.
-Step-by-step instructions are in **section 12**.
+The website address is set once in the code (`SITE_URL` in `src/config.ts`). The
+domain is managed by **Cloudflare** (you keep it registered at Afrihost; only the DNS
+moved) and both `earthechodesigns.co.za` and `www.earthechodesigns.co.za` are attached to
+the Worker. They are also listed under `routes` in `wrangler.jsonc`, so every deploy
+keeps them attached. The setup steps are kept in **section 12** for reference.
 
 ## 7. Is the free Cloudflare plan enough?
 
@@ -224,7 +229,7 @@ don't apply. What matters:
 
 ## 12. Cloudflare setup, step by step
 
-### A. First deploy (on a free workers.dev address)
+### A. First deploy (already done; kept for reference)
 1. Sign in at **https://dash.cloudflare.com** (create a free account if needed) and
    turn on 2FA (profile → Authentication).
 2. Go to **Workers & Pages** → **Create application**. Choose **Import a
@@ -257,7 +262,8 @@ with the value `24`.
    **Afrihost ClientZone** → your domain → **change nameservers** to those two.
 3. Wait for the email saying the domain is **active** (minutes to 24 hours).
 4. Go to **Workers & Pages → earthecho-designs → Settings → Domains & Routes → Add
-   → Custom domain**, enter `earthechodesigns.co.za` and confirm. Cloudflare creates
+   → Custom domain**, enter `earthechodesigns.co.za` and confirm (already done, and now
+   also listed in `wrangler.jsonc`). Cloudflare creates
    the record and the HTTPS certificate itself.
 5. For `www.earthechodesigns.co.za`: in the domain's **Rules → Redirect Rules**, use
    the template **"Redirect from WWW to root"**. In **DNS**, add a record named `www`,
